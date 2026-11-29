@@ -90,12 +90,15 @@ def pct_error(value: float, reference: float) -> float:
 
 def run_case(name: str, cam: dict, data: dict, out_root: Path,
              fix_delta: bool, free_f: bool = False,
+             free_h: bool = False,
+             z0_bounds: tuple[float, float] = (1.0, 2.2),
              y_bounds: tuple[float, float] = (2.0, 15.0),
              maxiter: int = 80, popsize: int = 12) -> dict:
     out, _, ev = vf.fit_case(
         data, cam, DIMS, CROP, 256,
-        fix_delta=fix_delta, free_f=free_f,
+        fix_delta=fix_delta, free_f=free_f, free_h=free_h,
         delta_prior_deg=3.0, y_bounds=y_bounds,
+        z0_bounds=z0_bounds,
         seed=0, maxiter=maxiter, popsize=popsize)
     case_dir = out_root / name
     case_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +112,7 @@ def run_case(name: str, cam: dict, data: dict, out_root: Path,
     })
     (case_dir / "fit.json").write_text(json.dumps(out, indent=2),
                                        encoding="utf-8")
-    X, Y, Z0, delta, _ = ev["params"]
+    X, Y, Z0, delta, _, _ = ev["params"]
     vf.write_box_obj(case_dir / "template.obj", X, Y, Z0, delta, DIMS)
     vp = cam.get("vp")
     vf.draw_overlay(data, ev, cam, DIMS, CROP, 256,
@@ -279,18 +282,22 @@ def main() -> None:
     vp_dash = vf.make_camera_from_vp(F_DASH, VP[0], VP[1], H_CAM)
 
     cases = [
-        ("geocalib_fixed", geo, True, False),
-        ("geocalib_free_f", geo, True, True),
-        ("geocalib_free_f_delta", geo, False, True),
-        ("dash_free", dash, False, False),
-        ("dash_delta0", dash, True, False),
-        ("vp_delta0", vp_dash, True, False),
+        ("geocalib_fixed", geo, True, False, False, (1.0, 2.2)),
+        ("geocalib_free_f", geo, True, True, False, (1.0, 2.2)),
+        ("geocalib_free_f_delta", geo, False, True, False, (1.0, 2.2)),
+        ("joint_f_h", geo, True, True, True, (1.0, 2.2)),
+        ("joint_f_h_z0prior", geo, True, True, True, (1.55, 1.9)),
+        ("joint_f_h_z0_tight", geo, True, True, True, (1.65, 1.8)),
+        ("dash_free", dash, False, False, False, (1.0, 2.2)),
+        ("dash_delta0", dash, True, False, False, (1.0, 2.2)),
+        ("vp_delta0", vp_dash, True, False, False, (1.0, 2.2)),
     ]
     results = {}
-    for name, cam, fix_delta, free_f in cases:
+    for name, cam, fix_delta, free_f, free_h, z0b in cases:
         print(f"[case] {name}")
         results[name] = run_case(name, cam, data, out_root,
-                                 fix_delta=fix_delta, free_f=free_f)
+                                 fix_delta=fix_delta, free_f=free_f,
+                                 free_h=free_h, z0_bounds=z0b)
 
     profile = []
     if not args.skip_profile:
@@ -309,6 +316,9 @@ def main() -> None:
     f_geo = GEOCALIB_F0
     f_mesh = results["geocalib_free_f"]["f_px"]
     f_mesh_delta = results["geocalib_free_f_delta"]["f_px"]
+    f_joint = results["joint_f_h"]["f_px"]
+    f_joint_z0 = results["joint_f_h_z0prior"]["f_px"]
+    f_joint_tight = results["joint_f_h_z0_tight"]["f_px"]
     f_comp = {
         "f_dash": F_DASH,
         "f_geocalib": f_geo,
@@ -317,6 +327,16 @@ def main() -> None:
         "e_mesh_delta0_pct": round(pct_error(f_mesh, F_DASH), 3),
         "f_mesh_delta_free": f_mesh_delta,
         "e_mesh_delta_free_pct": round(pct_error(f_mesh_delta, F_DASH), 3),
+        "f_joint_f_h": f_joint,
+        "e_joint_f_h_pct": round(pct_error(f_joint, F_DASH), 3),
+        "h_joint_f_h": results["joint_f_h"]["h_m"],
+        "f_joint_f_h_z0prior": f_joint_z0,
+        "e_joint_f_h_z0prior_pct": round(pct_error(f_joint_z0, F_DASH), 3),
+        "h_joint_f_h_z0prior": results["joint_f_h_z0prior"]["h_m"],
+        "f_joint_f_h_z0_tight": f_joint_tight,
+        "e_joint_f_h_z0_tight_pct": round(pct_error(f_joint_tight, F_DASH), 3),
+        "h_joint_f_h_z0_tight": results["joint_f_h_z0_tight"]["h_m"],
+        "z0_joint_f_h_z0_tight": results["joint_f_h_z0_tight"]["Z0_m"],
         "iou_geocalib_fixed": results["geocalib_fixed"]["iou"],
         "iou_mesh_delta0": results["geocalib_free_f"]["iou"],
         "chamfer_geocalib_fixed": results["geocalib_fixed"]["chamfer_px"],
@@ -366,6 +386,7 @@ def main() -> None:
             "X_m": r["X_m"],
             "Y_m": r["Y_m"],
             "Z0_m": r["Z0_m"],
+            "h_m": r["h_m"],
             "iou": r["iou"],
             "chamfer_px": r["chamfer_px"],
         })

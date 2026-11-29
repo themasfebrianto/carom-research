@@ -11,7 +11,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 29 November 2026: evaluasi checkpoint CenterLoc3D epoch 13 pada 3 scene SVLD; deteksi 2D baik, vertex/box 3D belum layak untuk PnP `f`
 - Tambahan 29 November 2026: deck presentasi 8 slide + CSV ringkas + demo PnP sederhana
 - Tambahan 29 November 2026: uji mesh generik vs parametrik untuk anchor `f`; mesh simple cukup untuk keypoint, bukan silhouette/bbox
-- Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), mesh 1111,4 px (+2,66% vs dash), IoU 0,957 -> 0,974; f-yaw trade dan `h` masih prior
+- Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), mesh 1111,4 px (+2,66%) dengan h fixed; joint f/h + Z0 1,65-1,8 memberi f 1118,5 (+3,31%) dan h 8,861 tanpa h dash; f-yaw trade; tanpa Z0 sempit f/h/Z0 degenerate
 
 ## Indeks
 
@@ -38,7 +38,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `timepass/` | Side-view Cawang dan fitting kontainer |
 | `cawang-container-anchor/` | **Anchor fisik Cawang**: 20 ft TEMA −0,2%; 40 ft SINKOR ambigu 40/45 ft |
 | `calib-compare/` | GeoCalib vs AnyCalib vs VP vs Cawang dengan anchor `w=3,60 m`; termasuk fusi `f` dan median VP + anchor per kamera |
-| `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → mesh 1111,4 (+2,66% vs dash); IoU 0,957→0,974; f-yaw trade; `h` masih prior |
+| `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → mesh 1111,4 (+2,66%) dengan h fixed; joint f/h + Z0 1,65–1,8 → f 1118,5 (+3,31%), h 8,861; f-yaw trade; tanpa Z0 sempit degenerate |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |

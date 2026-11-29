@@ -124,7 +124,8 @@ def camera_angles(cam: dict, f: float) -> tuple[float, float]:
 
 def project_box(X: float, Y: float, Z0: float, delta: float, f: float,
                 cam: dict, dims: dict,
-                crop: tuple[int, int, int, int], size: int):
+                crop: tuple[int, int, int, int], size: int,
+                h: float | None = None):
     L, W, H = dims["L"], dims["W"], dims["H"]
     xs = (-L / 2.0, L / 2.0)
     ys = (-W / 2.0, W / 2.0)
@@ -142,7 +143,8 @@ def project_box(X: float, Y: float, Z0: float, delta: float, f: float,
     fw = np.array([ct * cp, ct * sp, -st])
     rw = np.array([sp, -cp, 0.0])
     dw = np.cross(fw, rw)
-    d = np.stack([Xw, Yw, Zw - cam["h"]], axis=1)
+    h_eff = cam["h"] if h is None else h
+    d = np.stack([Xw, Yw, Zw - h_eff], axis=1)
     xc = d @ rw
     yc = d @ dw
     zc = d @ fw
@@ -193,7 +195,8 @@ def prepare(image_path: str, mask_path: str,
 
 
 def unpack_params(p: np.ndarray, fix_delta: bool, free_f: bool,
-                  cam: dict) -> tuple[float, float, float, float, float]:
+                  free_h: bool, cam: dict
+                  ) -> tuple[float, float, float, float, float, float]:
     i = 0
     X = float(p[i]); i += 1
     Y = float(p[i]); i += 1
@@ -203,18 +206,24 @@ def unpack_params(p: np.ndarray, fix_delta: bool, free_f: bool,
     else:
         delta = float(p[i])
         i += 1
-    f = float(p[i]) if free_f else float(cam["f"])
-    return X, Y, Z0, delta, f
+    if free_f:
+        f = float(p[i])
+        i += 1
+    else:
+        f = float(cam["f"])
+    h = float(p[i]) if free_h else float(cam["h"])
+    return X, Y, Z0, delta, f, h
 
 
 def evaluate(p: np.ndarray, data: dict, cam: dict, dims: dict,
              crop: tuple[int, int, int, int], size: int,
-             fix_delta: bool, free_f: bool) -> dict:
-    X, Y, Z0, delta, f = unpack_params(p, fix_delta, free_f, cam)
-    pts = project_box(X, Y, Z0, delta, f, cam, dims, crop, size)
+             fix_delta: bool, free_f: bool, free_h: bool = False) -> dict:
+    X, Y, Z0, delta, f, h = unpack_params(p, fix_delta, free_f, free_h, cam)
+    pts = project_box(X, Y, Z0, delta, f, cam, dims, crop, size, h=h)
     if pts is None:
         return {"loss": 10.0, "iou": 0.0, "chamfer": 1e3, "pts": None,
-                "hull": None, "pred": None, "params": (X, Y, Z0, delta, f)}
+                "hull": None, "pred": None,
+                "params": (X, Y, Z0, delta, f, h)}
     pred, hull = rasterize_hull(pts, size)
     obs = data["obs"]
     inter = np.logical_and(pred, obs).sum()
@@ -236,28 +245,33 @@ def evaluate(p: np.ndarray, data: dict, cam: dict, dims: dict,
         loss += 0.2 * (outside - margin) / size
     return {"loss": float(loss), "iou": iou, "chamfer": float(chamfer),
             "pts": pts, "hull": hull, "pred": pred,
-            "params": (X, Y, Z0, delta, f),
+            "params": (X, Y, Z0, delta, f, h),
             "c_out": c_out, "c_in": c_in}
 
 
 def fit_case(data: dict, cam: dict, dims: dict,
              crop: tuple[int, int, int, int], size: int,
              fix_delta: bool = False, free_f: bool = False,
+             free_h: bool = False,
              delta_prior_deg: float = 3.0,
              f_bounds: tuple[float, float] = (800.0, 1400.0),
+             h_bounds: tuple[float, float] = (6.0, 12.0),
+             z0_bounds: tuple[float, float] = (1.0, 2.2),
              y_bounds: tuple[float, float] = (-15.0, -2.0),
              seed: int = 0, maxiter: int = 80, popsize: int = 12,
              init: np.ndarray | None = None) -> tuple[dict, np.ndarray, dict]:
     bounds = [(15.0, 45.0), (float(y_bounds[0]), float(y_bounds[1])),
-              (1.0, 2.2)]
+              (float(z0_bounds[0]), float(z0_bounds[1]))]
     if not fix_delta:
         bounds.append((-delta_prior_deg * D2R, delta_prior_deg * D2R))
     if free_f:
         bounds.append((float(f_bounds[0]), float(f_bounds[1])))
+    if free_h:
+        bounds.append((float(h_bounds[0]), float(h_bounds[1])))
 
     def objective(p):
         return evaluate(p, data, cam, dims, crop, size,
-                        fix_delta, free_f)["loss"]
+                        fix_delta, free_f, free_h)["loss"]
 
     kwargs = {}
     if init is not None:
@@ -266,8 +280,9 @@ def fit_case(data: dict, cam: dict, dims: dict,
         objective, bounds, seed=seed, maxiter=maxiter, popsize=popsize,
         tol=1e-6, polish=True, workers=1, updating="immediate", **kwargs)
 
-    ev = evaluate(result.x, data, cam, dims, crop, size, fix_delta, free_f)
-    X, Y, Z0, delta, f = ev["params"]
+    ev = evaluate(result.x, data, cam, dims, crop, size,
+                  fix_delta, free_f, free_h)
+    X, Y, Z0, delta, f, h = ev["params"]
     theta, psi = camera_angles(cam, f)
     out = {
         "X_m": round(X, 3),
@@ -281,13 +296,14 @@ def fit_case(data: dict, cam: dict, dims: dict,
         "f_px": round(f, 2),
         "pitch_deg": round(math.degrees(theta), 3),
         "camera_yaw_deg": round(math.degrees(psi), 3),
-        "h_m": round(cam["h"], 3),
+        "h_m": round(h, 3),
         "iou": round(ev["iou"], 5),
         "chamfer_px": round(ev["chamfer"], 3),
         "chamfer_crop_pct": round(100.0 * ev["chamfer"] / data["norm"], 3),
         "loss": round(ev["loss"], 6),
         "fix_delta": fix_delta,
         "free_f": free_f,
+        "free_h": free_h,
         "delta_prior_deg": delta_prior_deg,
     }
     return out, result.x, ev
@@ -342,10 +358,12 @@ def draw_overlay(data: dict, ev: dict, cam: dict, dims: dict,
                       (255, 255, 0), 2, cv2.LINE_AA)
         # Longitudinal centerline at mid-height, and its convergence to VP.
         L, W, H = dims["L"], dims["W"], dims["H"]
-        X, Y, Z0, delta, f = ev["params"]
+        X, Y, Z0, delta, f, h = ev["params"]
+        cam_used = dict(cam)
+        cam_used["h"] = h
         ends = [
             project_local_point(x, 0.0, Z0 + H / 2.0, X, Y, delta, f,
-                                cam, crop, size)
+                                cam_used, crop, size)
             for x in (-L / 2.0, L / 2.0)
         ]
         if all(pt is not None for pt in ends):
@@ -381,7 +399,8 @@ def draw_overlay(data: dict, ev: dict, cam: dict, dims: dict,
         title,
         f"IoU {ev['iou']:.4f}  Chamfer {ev['chamfer']:.2f}px",
         f"X {ev['params'][0]:.2f}  Y {ev['params'][1]:.2f}  Z0 {ev['params'][2]:.2f}",
-        f"delta {math.degrees(ev['params'][3]):+.2f} deg  f {ev['params'][4]:.1f}",
+        f"delta {math.degrees(ev['params'][3]):+.2f} deg  f {ev['params'][4]:.1f}"
+        f"  h {ev['params'][5]:.2f}",
     ]
     y0 = 22
     cv2.rectangle(image, (0, 0), (560, 12 + 22 * len(lines)), (0, 0, 0), -1)
@@ -438,7 +457,10 @@ def main() -> None:
     ap.add_argument("--vp", default="", help="u,v; overrides pitch/yaw")
     ap.add_argument("--fix-delta", action="store_true")
     ap.add_argument("--free-f", action="store_true")
+    ap.add_argument("--free-h", action="store_true")
     ap.add_argument("--delta-prior", type=float, default=3.0)
+    ap.add_argument("--h-bounds", default="6,12")
+    ap.add_argument("--z0-bounds", default="1.0,2.2")
     ap.add_argument("--y-bounds", default="-15,-2",
                     help="lateral search range; +Y is image-left in this model")
     ap.add_argument("--size", type=int, default=256)
@@ -462,10 +484,14 @@ def main() -> None:
                           args.cx, args.cy)
 
     y1b, y2b = [float(v) for v in args.y_bounds.split(",")]
+    h1b, h2b = [float(v) for v in args.h_bounds.split(",")]
+    z1b, z2b = [float(v) for v in args.z0_bounds.split(",")]
     out, _, ev = fit_case(
         data, cam, dims, crop, args.size,
         fix_delta=args.fix_delta, free_f=args.free_f,
+        free_h=args.free_h,
         delta_prior_deg=args.delta_prior,
+        h_bounds=(h1b, h2b), z0_bounds=(z1b, z2b),
         y_bounds=(y1b, y2b), seed=args.seed,
         maxiter=args.maxiter, popsize=args.popsize)
 
@@ -481,7 +507,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "fit.json").write_text(json.dumps(out, indent=2),
                                       encoding="utf-8")
-    X, Y, Z0, delta, _ = ev["params"]
+    X, Y, Z0, delta, _, _ = ev["params"]
     write_box_obj(out_dir / "template.obj", X, Y, Z0, delta, dims)
     draw_overlay(data, ev, cam, dims, crop, args.size,
                  out_dir / "overlay.png", args.title, vp, args.mask)

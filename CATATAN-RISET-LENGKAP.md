@@ -212,20 +212,21 @@ Menguji `w_lane = W_spec × L_px / V_px` dengan kendaraan nyata + lebar pabrikan
 
 ### 4.2.7 Mencari `f` dari GeoCalib + VP + mesh (29 Nov)
 
-Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. Target: kontainer 20 ft TEMA Cawang, template ISO `6,058 × 2,438 × 2,591 m`; `L/W/H` dipaku, `f,X,Y,Z0` difit, `delta=0` dari median VP. Dash fit hanya pembanding.
+Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. Target: kontainer 20 ft TEMA Cawang, template ISO `6,058 × 2,438 × 2,591 m`; `L/W/H` dipaku, `delta=0` dari median VP. Dash fit hanya pembanding.
 
-| Sumber | `f` (px) | Error vs dash | IoU | Chamfer |
+| Sumber | `f` (px) | Error vs dash | `h` (m) | IoU |
 |---|---:|---:|---:|---:|
-| GeoCalib, `f` fixed | 989,4 | **−8,61%** | 0,9573 | 2,22 px |
-| **Mesh, `f` bebas, `delta=0`** | **1111,4** | **+2,66%** | **0,9743** | **1,51 px** |
-| Mesh, `f` bebas, `delta` bebas | 1145,6 | +5,82% | 0,9748 | 1,51 px |
-| Dash fit (referensi) | 1082,58 | 0 | RMS 1,101 px (dash) | — |
+| GeoCalib, `f` fixed | 989,4 | **−8,61%** | 8,876 (input) | 0,9573 |
+| **Mesh, `f` bebas, h fixed** | **1111,4** | **+2,66%** | 8,876 (input) | **0,9743** |
+| **Mesh, joint f/h, Z0 1,65–1,8** | **1118,5** | **+3,31%** | **8,861 (fit)** | 0,9742 |
+| Mesh, `f` bebas, `delta` bebas | 1145,6 | +5,82% | 8,876 (input) | 0,9748 |
+| Dash fit (referensi) | 1082,58 | 0 | 8,876 | — |
 
-- **Koreksi |error| 8,61% → 2,66%** (3,2x). f GeoCalib terlalu rendah; template 20 ft yang dipaku mendorong f ke 1111,4.
+- **Koreksi |error| 8,61% → 2,66%** (h fixed) atau **→ 3,31%** (joint h). f GeoCalib terlalu rendah; template 20 ft mendorong f ke 1111–1118.
+- **h sudah dihapus dari input:** joint f/h dengan prior `Z0=1,65–1,8 m` memberi h=**8,861** (−0,17% vs dash), f=**1118,5** (+3,31%), Z0=1,730, IoU=0,97419. Seed 0/1: f 1118–1125 (~0,6%), h 8,84–8,86. Pitch joint 2,437° vs dash 2,432° (+0,005°).
+- **Tanpa Z0 sempit, f/h/Z0 degenerate:** Z0 bebas → f=1133, h=8,26, Z0=1,13; prior lebar → f=1129, h=8,62, Z0=1,56; IoU semuanya ~0,9734. Prior/ukuran `Z0` (tinggi bak trailer) diperlukan.
 - **VP menjaga f:** kalau `delta` ikut bebas, f naik ke 1145,6 (+5,82%) sedangkan IoU hanya +0,0006. Yaw dan f saling menukar; `delta=0` dari VP adalah regularisasi penting.
-- **`h` masih prior:** `h=8,876 m` dari situs/dash; f tidak diambil dari dash. Profil IoU memuncak di `h=8,876`, jadi f=1111 bukan sekadar warisan h dash; tetapi optimumnya lebar. Untuk h 8,5–9,0 m, f = 1111–1131 px (~2%); h=8,0/9,5 membuat `Z0` mentok batas. `h` harus diukur independen untuk f yang sepenuhnya independen.
-- **Konsistensi silang:** koreksi f 989 → 1111 membawa pitch VP 2,754° → 2,452°, hanya **+0,020°** dari dash 2,432°. Yaw tetap +0,321° (kontainer hampir simetris; yaw dari VP, bukan silhouette).
-- **Dash fit tetap referensi lebih kuat:** fit lama `L/W` bebas pada f dash memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**), `w_est≈3,60 m`. Mesh f +2,66% adalah koreksi GeoCalib yang konsisten, bukan pengganti.
+- **Dash fit tetap referensi lebih kuat:** fit lama `L/W` bebas pada f dash memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**), `w_est≈3,60 m`. Mesh f +3,31% adalah koreksi GeoCalib yang konsisten, bukan pengganti.
 - **Batas:** sisi bawah kontainer 10 px di atas mask; `H` standard 2,591 m; satu frame/target; dash fit di-anchor `w=3,60 m`. Detail: `reports/mesh-fit-vp/README.md`.
 
 ### 4.3 SVLD-3D
