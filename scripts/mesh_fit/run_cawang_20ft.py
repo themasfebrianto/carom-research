@@ -224,6 +224,68 @@ def run_h_sensitivity(data: dict, out_root: Path,
     return rows
 
 
+def run_z0_profile(data: dict, out_root: Path,
+                   z_values: list[float]) -> list[dict]:
+    rows = []
+    for z in z_values:
+        out, _, _ = vf.fit_case(
+            data, vf.make_camera_from_vp(GEOCALIB_F0, VP[0], VP[1], H_CAM),
+            DIMS, CROP, 256,
+            fix_delta=True, free_f=True, free_h=True,
+            delta_prior_deg=3.0, y_bounds=(2.0, 15.0),
+            z0_bounds=(z, z + 0.002),
+            seed=0, maxiter=80, popsize=12)
+        rows.append({
+            "Z0_m": round(float(z), 3),
+            "f_px": out["f_px"],
+            "h_m": out["h_m"],
+            "e_f_vs_dash_pct": round(pct_error(out["f_px"], F_DASH), 3),
+            "e_h_vs_dash_pct": round(pct_error(out["h_m"], H_CAM), 3),
+            "iou": out["iou"],
+            "chamfer_px": out["chamfer_px"],
+            "pitch_deg": out["pitch_deg"],
+            "camera_yaw_deg": out["camera_yaw_deg"],
+        })
+        print(f"  Z0={z:5.3f}  f={out['f_px']:8.2f}  h={out['h_m']:6.3f}  "
+              f"IoU={out['iou']:.5f}")
+    return rows
+
+
+def write_z0_profile(rows: list[dict], out_root: Path) -> None:
+    if not rows:
+        return
+    with (out_root / "z0_profile.csv").open("w", newline="",
+                                            encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except Exception:
+        return
+    zs = [r["Z0_m"] for r in rows]
+    fs = [r["f_px"] for r in rows]
+    hs = [r["h_m"] for r in rows]
+    fig, ax = plt.subplots(figsize=(6.8, 4.0), dpi=150)
+    ax.plot(zs, fs, "o-", color="#1f77b4", lw=1.6, label="f mesh")
+    ax.axhline(F_DASH, color="#d62728", ls="--", lw=1.2,
+               label=f"dash f={F_DASH:.1f}")
+    ax.set_xlabel("Z0, container floor above road (m)")
+    ax.set_ylabel("mesh-estimated f (px)")
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8)
+    ax2 = ax.twinx()
+    ax2.plot(zs, hs, "s--", color="#2ca02c", lw=1.2, ms=4, label="h mesh")
+    ax2.axhline(H_CAM, color="#7f7f7f", ls=":", lw=1.2)
+    ax2.set_ylabel("mesh-estimated h (m)", color="#2ca02c")
+    ax.set_title("f and h vs assumed/measured Z0")
+    fig.tight_layout()
+    fig.savefig(out_root / "z0_profile.png")
+    plt.close(fig)
+
+
 def write_h_sensitivity(rows: list[dict], out_root: Path) -> None:
     if not rows:
         return
@@ -261,6 +323,7 @@ def main() -> None:
     ap.add_argument("--out", default="out/mesh_fit/cawang_20ft")
     ap.add_argument("--skip-profile", action="store_true")
     ap.add_argument("--skip-h-sens", action="store_true")
+    ap.add_argument("--skip-z0-profile", action="store_true")
     args = ap.parse_args()
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -312,6 +375,14 @@ def main() -> None:
         h_rows = run_h_sensitivity(
             data, out_root, [8.0, 8.5, 8.876, 9.0, 9.5])
         write_h_sensitivity(h_rows, out_root)
+
+    z0_rows = []
+    if not args.skip_z0_profile:
+        print("[profile] Z0 1.55..1.90 m, f and h free")
+        z0_rows = run_z0_profile(
+            data, out_root, [1.55, 1.60, 1.65, 1.70, 1.73,
+                             1.75, 1.80, 1.85, 1.90])
+        write_z0_profile(z0_rows, out_root)
 
     f_geo = GEOCALIB_F0
     f_mesh = results["geocalib_free_f"]["f_px"]
@@ -370,6 +441,7 @@ def main() -> None:
         "cases": results,
         "f_profile": profile,
         "h_sensitivity": h_rows,
+        "z0_profile": z0_rows,
     }
     (out_root / "summary.json").write_text(json.dumps(summary, indent=2),
                                            encoding="utf-8")
@@ -399,6 +471,7 @@ def main() -> None:
         "f_comparison": f_comp,
         "f_profile_best": max(profile, key=lambda r: r["iou"]) if profile else None,
         "h_sensitivity": h_rows,
+        "z0_profile": z0_rows,
     }, indent=2))
 
 

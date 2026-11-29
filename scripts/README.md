@@ -225,7 +225,7 @@ $env:PYTHONWARNINGS = "ignore"
   scripts\mesh_fit\run_cawang_20ft.py --out out\mesh_fit\cawang_20ft
 ```
 
-Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan template ISO + VP + `delta=0` memberi **f=1111,4** (+2,66%) dengan h fixed. IoU naik **0,9573 → 0,9743**, Chamfer **2,22 → 1,51 px**. `delta` bebas memberi f=1145,6 (+5,82%) dengan IoU +0,0006: f dan yaw saling menukar, jadi VP `delta=0` penting. Joint f/h + prior `Z0=1,65–1,8 m` menghapus h dari input: **f=1118,5** (+3,31%), **h=8,861** (−0,17% vs dash); tanpa Z0 sempit f/h/Z0 degenerate. Dash fit tetap referensi yang lebih kuat (L/W ISO −0,20%/−0,04%). Detail: `../reports/mesh-fit-vp/README.md`.
+Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan template ISO + VP + `delta=0` memberi **f=1111,4** (+2,66%) dengan h fixed. IoU naik **0,9573 → 0,9743**, Chamfer **2,22 → 1,51 px**. `delta` bebas memberi f=1145,6 (+5,82%) dengan IoU +0,0006: f dan yaw saling menukar, jadi VP `delta=0` penting. Joint f/h + prior `Z0=1,65–1,8 m` memberi **f=1118,5** (+3,31%), **h=8,861** (−0,17% vs dash). Namun profil Z0 1,55–1,90 memberi f **1110–1151** dengan IoU datar (0,9734–0,9748); Z0 saja belum cukup untuk memisahkan f/h/Z0. h profile 1D (puncak 8,876) memberi f=1111 (+2,66%) dan lebih stabil. Langkah berikutnya multi-frame atau h independen. Dash fit tetap referensi yang lebih kuat (L/W ISO −0,20%/−0,04%). Detail: `../reports/mesh-fit-vp/README.md`.
 
 ## Uji banding kalibrasi
 

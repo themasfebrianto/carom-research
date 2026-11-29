@@ -674,5 +674,106 @@
       "pitch_deg": 2.617,
       "camera_yaw_deg": 0.632
     }
+  ],
+  "z0_profile": [
+    {
+      "Z0_m": 1.55,
+      "f_px": 1117.78,
+      "h_m": 8.689,
+      "e_f_vs_dash_pct": 3.251,
+      "e_h_vs_dash_pct": -2.107,
+      "iou": 0.97419,
+      "chamfer_px": 1.483,
+      "pitch_deg": 2.438,
+      "camera_yaw_deg": 0.589
+    },
+    {
+      "Z0_m": 1.6,
+      "f_px": 1150.98,
+      "h_m": 8.688,
+      "e_f_vs_dash_pct": 6.318,
+      "e_h_vs_dash_pct": -2.118,
+      "iou": 0.97435,
+      "chamfer_px": 1.53,
+      "pitch_deg": 2.368,
+      "camera_yaw_deg": 0.572
+    },
+    {
+      "Z0_m": 1.65,
+      "f_px": 1116.63,
+      "h_m": 8.779,
+      "e_f_vs_dash_pct": 3.145,
+      "e_h_vs_dash_pct": -1.093,
+      "iou": 0.97419,
+      "chamfer_px": 1.579,
+      "pitch_deg": 2.441,
+      "camera_yaw_deg": 0.589
+    },
+    {
+      "Z0_m": 1.7,
+      "f_px": 1132.38,
+      "h_m": 8.822,
+      "e_f_vs_dash_pct": 4.6,
+      "e_h_vs_dash_pct": -0.608,
+      "iou": 0.97346,
+      "chamfer_px": 1.566,
+      "pitch_deg": 2.407,
+      "camera_yaw_deg": 0.581
+    },
+    {
+      "Z0_m": 1.73,
+      "f_px": 1133.58,
+      "h_m": 8.839,
+      "e_f_vs_dash_pct": 4.711,
+      "e_h_vs_dash_pct": -0.417,
+      "iou": 0.97402,
+      "chamfer_px": 1.56,
+      "pitch_deg": 2.404,
+      "camera_yaw_deg": 0.58
+    },
+    {
+      "Z0_m": 1.75,
+      "f_px": 1148.82,
+      "h_m": 8.846,
+      "e_f_vs_dash_pct": 6.119,
+      "e_h_vs_dash_pct": -0.338,
+      "iou": 0.97475,
+      "chamfer_px": 1.525,
+      "pitch_deg": 2.372,
+      "camera_yaw_deg": 0.573
+    },
+    {
+      "Z0_m": 1.8,
+      "f_px": 1126.36,
+      "h_m": 8.888,
+      "e_f_vs_dash_pct": 4.044,
+      "e_h_vs_dash_pct": 0.135,
+      "iou": 0.97369,
+      "chamfer_px": 1.632,
+      "pitch_deg": 2.419,
+      "camera_yaw_deg": 0.584
+    },
+    {
+      "Z0_m": 1.85,
+      "f_px": 1125.2,
+      "h_m": 8.94,
+      "e_f_vs_dash_pct": 3.937,
+      "e_h_vs_dash_pct": 0.721,
+      "iou": 0.97344,
+      "chamfer_px": 1.546,
+      "pitch_deg": 2.422,
+      "camera_yaw_deg": 0.585
+    },
+    {
+      "Z0_m": 1.9,
+      "f_px": 1110.52,
+      "h_m": 9.048,
+      "e_f_vs_dash_pct": 2.581,
+      "e_h_vs_dash_pct": 1.938,
+      "iou": 0.97427,
+      "chamfer_px": 1.509,
+      "pitch_deg": 2.454,
+      "camera_yaw_deg": 0.592
+    }
   ]
 }

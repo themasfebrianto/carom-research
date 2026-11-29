@@ -12,9 +12,10 @@
 2. **Mesh fitting mengoreksi f ke `1111,4 px`** (+2,66% vs dash). Template ISO 20 ft dipaku; `f`, `X`, `Y`, `Z0` yang difit; median VP mengunci yaw (`delta=0`). IoU naik **0,9573 -> 0,9743**; Chamfer turun **2,22 -> 1,51 px**.
 3. **Kesalahan |f| turun dari 8,61% ke 2,66%** (3,2x). Ini menunjukkan mesh dari benda berukuran known bisa dipakai sebagai target f, bukan hanya untuk menempelkan siluet.
 4. **VP bukan sekadar orientasi; ia menjaga f tetap teridentifikasi.** Kalau `delta` ikut bebas, `f` naik ke **1145,6 px** (+5,82%), sedangkan IoU hanya naik 0,0006. Yaw dan f saling menukar; memaku `delta=0` dari VP mencegah trade-off ini.
-5. **`h` sudah dihapus dari input.** Joint f/h dengan prior `Z0=1,65-1,8 m` (tinggi bak trailer) memberi **f=1118,5** (+3,31% vs dash), **h=8,861** (-0,17% vs dash), `Z0=1,730`, IoU **0,9742**. h sekarang output, bukan input; yang tersisa hanya prior Z0.
-6. **Tanpa prior Z0, f/h/Z0 degenerate.** Joint dengan Z0 bebas/lebar memberi f=1129-1133, h=8,26-8,62, Z0=1,13-1,56; IoU 0,9734. Prior Z0 sempit diperlukan untuk memisahkan f/h/Z0.
-7. **Dash fit tetap referensi yang lebih kuat.** Fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**). Mesh f +3,31% (joint h) atau +2,66% (h fixed) berada di basin f yang lebar; ini koreksi dari GeoCalib, belum pengganti dash fit.
+5. **h profile 1D adalah estimator paling stabil.** Dengan f bebas dan Z0 bebas, IoU memuncak di **h=8,876**, memberi **f=1111,4** (+2,66% vs dash), `Z0=1,73`. h adalah output profil, bukan input dash; kebetulan cocok dengan dash.
+6. **Joint f/h dengan Z0 1,65-1,8 memberi salah satu lokal optimum:** f=**1118,5** (+3,31%), h=**8,861** (-0,17%), Z0=1,730, IoU=0,9742. Konsisten, tetapi bukan solusi unik.
+7. **Z0 profile tidak stabil.** Z0 1,55-1,90 -> f **1110-1151**, h 8,69-9,05, IoU 0,9734-0,9748. Z0 saja tidak bisa memaku f/h; h profile 1D lebih kuat. Untuk f yang benar-benar independen, perlu h independen atau multi-frame.
+8. **Dash fit tetap referensi yang lebih kuat.** Fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**). Mesh f +2,66% (h profile) atau +3,31% (joint) berada di basin f yang lebar; ini koreksi dari GeoCalib, belum pengganti dash fit.
 
 ---
 
@@ -108,7 +109,7 @@ Kasus:
 | Sumber f | f (px) | Error vs dash | IoU | Catatan |
 |---|---:|---:|---:|---|
 | GeoCalib | 989,40 | **-8,61%** | 0,95732 | input |
-| **Mesh, delta=0, h fixed** | **1111,37** | **+2,66%** | **0,97427** | pipeline utama |
+| **Mesh, h profile (8,876)** | **1111,37** | **+2,66%** | **0,97427** | estimator 1D stabil |
 | **Mesh, joint f/h, Z0 1,65-1,8** | **1118,46** | **+3,31%** | **0,97419** | h=8,861 (fit) |
 | Mesh, delta bebas | 1145,61 | +5,82% | 0,97484 | f-yaw trade |
 | Profil f (grid) | 1120,00 | +3,46% | 0,97419 | puncak grid |
@@ -173,7 +174,7 @@ Sensitivitas h memotivasi fit joint: `f` dan `h` dibiarkan bebas bersama `X,Y,Z0
 | `joint_f_h_z0prior` | 1,55-1,9 | 1129,23 | 8,624 | 1,563 | 0,97344 | +4,31% |
 | **`joint_f_h_z0_tight`** | **1,65-1,8** | **1118,46** | **8,861** | **1,730** | **0,97419** | **+3,31%** |
 | `geocalib_free_f` (h fixed) | 1,0-2,2 | 1111,37 | 8,876 | 1,730 | 0,97427 | +2,66% |
-| Dash fit | — | 1082,58 | 8,876 | 1,772 | — | 0 |
+| Dash fit | - | 1082,58 | 8,876 | 1,772 | - | 0 |
 
 ![Joint f/h dengan Z0 1,65-1,8](overlays/joint_f_h_z0_tight.jpg)
 
@@ -183,17 +184,42 @@ Sensitivitas h memotivasi fit joint: `f` dan `h` dibiarkan bebas bersama `X,Y,Z0
 - **Tanpa prior Z0 sempit, f/h/Z0 degenerate:** Z0 bebas -> f=1133,3, h=8,259, Z0=1,128; prior lebar 1,55-1,9 -> f=1129,2, h=8,624, Z0=1,563. Semua IoU ~0,9734, hampir sama. Z0 harus dikonstrain/diukur agar f dan h terpisah.
 - **Trade-off:** f joint (+3,31%) sedikit lebih jauh dari dash daripada f dengan h fixed (+2,66%), tetapi h sekarang output. Ini harga menghapus dependensi h; h yang dihasilkan justru cocok dengan dash.
 
+### 4.6 Profil Z0: Z0 saja belum cukup
+
+Untuk menguji apakah Z0 bisa dijadikan anchor tunggal, Z0 dipaku pada beberapa nilai dan `f,h` dibiarkan bebas (`delta=0`, VP, template ISO).
+
+| Z0 (m) | f (px) | h (m) | Error f vs dash | Error h vs dash | IoU |
+|---:|---:|---:|---:|---:|---:|
+| 1,55 | 1117,8 | 8,689 | +3,25% | -2,11% | 0,97419 |
+| 1,60 | 1151,0 | 8,688 | +6,32% | -2,12% | 0,97435 |
+| 1,65 | 1116,6 | 8,779 | +3,15% | -1,09% | 0,97419 |
+| 1,70 | 1132,4 | 8,822 | +4,60% | -0,61% | 0,97346 |
+| 1,73 | 1133,6 | 8,839 | +4,71% | -0,42% | 0,97402 |
+| 1,75 | 1148,8 | 8,846 | +6,12% | -0,34% | 0,97475 |
+| 1,80 | 1126,4 | 8,888 | +4,04% | +0,14% | 0,97369 |
+| 1,85 | 1125,2 | 8,940 | +3,94% | +0,72% | 0,97344 |
+| 1,90 | 1110,5 | 9,048 | +2,58% | +1,94% | 0,97427 |
+
+![Profil Z0](z0_profile.png)
+
+**Bacaan:** f bergerak **1110-1151 px** hanya karena Z0 1,55-1,90 m, sementara IoU hanya berubah **0,9734-0,9748**. Tidak ada pemetaan Z0 -> f yang stabil:
+- IoU tertinggi di Z0=1,75 memberi f=1148,8 (**+6,12%**, di luar gate 5%).
+- Z0=1,90 memberi f=1110,5 (+2,58%), tetapi h=9,048 (+1,94%).
+- Z0=1,55/1,65 memberi f~1117 (+3,2%), tetapi h~8,7 (-1,1 s/d -2,1%).
+
+Jadi **Z0 saja bukan anchor yang cukup** untuk memisahkan f/h/Z0; permukaan IoU-nya datar dan punya beberapa lokal optimum. Joint tight 1118/8,861 adalah salah satu lokal optimum, bukan solusi unik. Profil h 1D (puncak 8,876, f=1111) lebih stabil karena hanya satu dimensi yang di-scan. Untuk f yang sepenuhnya independen, perlu **h independen** (survei tinggi kamera/RTK) atau **multi-frame** (gerak kontainer memberi parallax), bukan Z0 tunggal.
+
 ---
 
 ## 5. Perbandingan dengan dash fit GT
 
-| Parameter | GeoCalib + VP, f0 fixed | Mesh, f free (h fixed) | Mesh, joint f/h | Dash fit | Catatan |
+| Parameter | GeoCalib + VP, f0 fixed | Mesh, h profile (peak 8,876) | Mesh, joint f/h | Dash fit | Catatan |
 |---|---:|---:|---:|---:|---|
 | `f` | 989,40 | **1111,37** | **1118,46** | 1082,58 | joint +3,31% |
 | Error `f` | -8,61% | **+2,66%** | +3,31% | 0 | 3,2x lebih baik |
 | pitch | 2,754 deg | 2,452 deg | **2,437 deg** | 2,432 deg | joint +0,005 deg |
 | yaw | 0,665 deg | 0,592 deg | 0,588 deg | 0,271 deg | sisa +0,317 deg |
-| `h` | 8,876 (input) | 8,876 (input) | **8,861 (fit)** | 8,876 | joint -0,17% |
+| `h` | 8,876 (input) | 8,876 (profile peak) | **8,861 (fit)** | 8,876 | joint -0,17% |
 | IoU | 0,95732 | **0,97427** | 0,97419 | 0,97366 (dash pose) | |
 | Chamfer | 2,220 px | **1,505 px** | 1,519 px | 1,556 px (dash pose) | |
 
@@ -210,13 +236,13 @@ Sensitivitas h memotivasi fit joint: `f` dan `h` dibiarkan bebas bersama `X,Y,Z0
 - Mesh bisa mencari `f` **hanya jika ukuran metrik objek diketahui**. Untuk Avanza: datasheet L/W/H + wheelbase/roof + VP + silhouette -> f. Untuk mobil yang tidak dikenal model/year-nya, tidak ada skala metrik; mesh tidak bisa menentukan f.
 - Kontainer 20 ft adalah target paling bersih: dimensi ISO, tinggi standard, dan mask container-only. Avanza membutuhkan model/year yang tepat; generasi salah 5-10 cm langsung menggeser f.
 - Untuk mobil, `H`/`W` harus didefinisikan sama dengan datasheet (tanpa spion, tanpa roof rail) dan kontak ban harus terlihat. Sisi bawah adalah titik lemah yang sama seperti kontainer.
-- Pipeline ini menjawab tujuan session: **f dari GeoCalib + VP + mesh**, dengan dash fit sebagai pembanding. Hasilnya: f GeoCalib -8,6%; mesh h fixed +2,66%; mesh joint f/h +3,31% dengan h=8,861 (tanpa h dash). Yang tersisa adalah prior `Z0` (tinggi bak trailer); ukur `Z0` untuk sepenuhnya independen.
+- Pipeline ini menjawab tujuan session: **f dari GeoCalib + VP + mesh**, dengan dash fit sebagai pembanding. Hasilnya: f GeoCalib -8,6%; h profile 1D f=1111 (+2,66%); joint f/h +3,31% dengan h=8,861 (tanpa h dash). Profil Z0 menunjukkan f/h/Z0 belum unik; perlu multi-frame atau h independen, bukan Z0 tunggal.
 
 ---
 
 ## 7. Batas
 
-1. **`h` sudah output, tetapi `Z0` masih prior.** Joint f/h dengan Z0 1,65-1,8 memberi h=8,861, f=1118,5; h tidak lagi dari dash. Tanpa Z0 sempit, f/h/Z0 degenerate (f 1129-1133, h 8,26-8,62). Hasil joint sensitif pada Z0 dan seed: seed 0/1 memberi f 1118-1125 (~0,6%), h 8,84-8,86. Yang tersisa adalah prior tinggi bak trailer, bukan tinggi kamera dash.
+1. **`h` bisa di-fit, tetapi `Z0` saja tidak menghapus degenerasi.** h profile 1D memberi h=8,876, f=1111. Joint f/h dengan Z0 1,65-1,8 memberi h=8,861, f=1118,5 (satu lokal optimum). Profil Z0 1,55-1,90 memberi f 1110-1151, h 8,69-9,05 dengan IoU hampir sama (0,9734-0,9748). Jadi Z0 tunggal bukan anchor yang cukup; perlu h independen atau multi-frame. Seed joint 0/1: f 1118-1125 (~0,6%).
 2. **`H` kontainer dipaku 2,591 m.** High cube 2,896 m akan menggeser f. Fit lama `L/W` yang cocok ISO 0,2% mendukung tinggi standard, tetapi tipe kontainer tetap harus dipastikan dari kode/bentuk.
 3. **Sisi bawah lemah.** Bbox template berhenti ~10 px di atas mask; `Z0` bergeser 1,0-2,2 m pada sensitivitas h. Jangan pakai `Z0`/`H` dari sisi bawah.
 
@@ -239,6 +265,7 @@ Sensitivitas h memotivasi fit joint: `f` dan `h` dibiarkan bebas bersama `X,Y,Z0
 | `summary.json` | Semua parameter, f comparison, profil, sensitivitas h |
 | `f_profile.csv`, `f_profile.png`, `f_profile_chamfer.png` | Profil f 900-1300 px dengan garis GeoCalib/dash/mesh |
 | `h_sensitivity.csv`, `h_sensitivity.png` | f vs h 8,0-9,5 m |
+| `z0_profile.csv`, `z0_profile.png` | f dan h vs Z0 1,55-1,90 m |
 | `fit_geocalib_fixed.json` | f0 fixed |
 | `fit_geocalib_free_f.json` | f bebas, delta=0, h fixed |
 | `fit_geocalib_free_f_delta.json` | f bebas, delta bebas |
@@ -281,8 +308,8 @@ $env:PYTHONWARNINGS = "ignore"
 
 ## 9. Langkah berikutnya
 
-1. **Ukur `Z0` (tinggi bak trailer)** dengan meteran/spesifikasi truk, atau anchor bidang jalan dari kontak ban. Ini menghapus prior terakhir; `h` sudah menjadi output.
-2. **Multi-frame `t=246-249`** dan 3-5 kontainer 20 ft lain; lihat stabilitas joint f/h/Z0 dan pose.
-3. **Joint f/h dengan `Z0` terukur** dan `h` bebas; cek apakah f/h terpisah tanpa prior sempit.
+1. **Multi-frame `t=246-249`** - gerak kontainer sepanjang jalan memberi parallax; fit bersama f/h/Z0 dengan `X,Y` per frame. Ini kandidat terkuat untuk memutus degenerasi f/h/Z0 tanpa anchor eksternal.
+2. **Ukur `h` independen** (survei tinggi kamera/RTK); dengan h diketahui, f dari mesh = 1111 (+2,66%) dan Z0 tidak perlu prior.
+3. **Z0 terukur + multi-frame**: ukur tinggi bak trailer dengan meteran/spesifikasi, lalu ulangi joint fit; cek apakah f stabil terhadap Z0.
 4. **Template mobil** (Fortuner BELMERA / Avanza) + YOLO26-seg + refinement tepi; jalankan protokol f yang sama. Ini menguji mesh non-box dan model/year yang sebenarnya.
 5. **Per-edge metric** untuk sisi bawah; saat ini sisi bawah 10 px tidak terlihat di Chamfer rata-rata.
