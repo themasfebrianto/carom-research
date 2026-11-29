@@ -1,2 +1,2 @@
 id,class,pose_source,dist_m,f_gt,f_fit,e_f_pct,iou_gt_f,iou_fit,mask_px,dims
-0cam_bus_000667,Bus,gt_box,42.762,3743.78,3682.01,-1.65,0.8105,0.8136,99536,"[12.0, 2.55, 3.38]"
+0cam_bus_000667,Bus,gt_box,42.762,3743.78,3682.01,-1.65,0.8149,0.8194,99536,"[12.0, 2.55, 3.35]"
