@@ -10,6 +10,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 27 November 2026: laporan geolokasi CCTV Bina Marga + cakupan KartaView, laporan dash + garis solid untuk memutus degenerasi `f`, diagnosis kegagalan GeoCalib + garis VP per citra, dan tool + pilot vehicle-ruler L1/L2 di SVLD
 - Tambahan 29 November 2026: evaluasi checkpoint CenterLoc3D epoch 13 pada 3 scene SVLD; deteksi 2D baik, vertex/box 3D belum layak untuk PnP `f`
 - Tambahan 29 November 2026: deck presentasi 8 slide + CSV ringkas + demo PnP sederhana
+- Tambahan 29 November 2026: uji mesh generik vs parametrik untuk anchor `f`; mesh simple cukup untuk keypoint, bukan silhouette/bbox
 
 ## Indeks
 
