@@ -210,6 +210,23 @@ Menguji `w_lane = W_spec × L_px / V_px` dengan kendaraan nyata + lebar pabrikan
 - **Tangent hull** (Dubska/Sochor, `CCTV-ODOL/cctv/tangent_hull.py`): bacaan `body` memberi error width median **3,8%** (p90 12,1%), lebih baik dari bbox 14,8% dan mask 7,1%. Namun belum universal: 0–3° median **2,6%** (p90 10,3%, 2 mask terpotong, beberapa deadzone), 3–6° 5,5%, 6–10° 3,3%, 10–15° 6,6%; `footprint` 21,6% dan tidak layak untuk bus/truk. Metode mengasumsikan yaw kendaraan <1,5° dan kamera hampir level; SVLD pitch 6–15° dan kandidat sampai 10° di luar lisensi. Layak sebagai prefill otomatis mobil near-frontal, belum pengganti manual bus/truk/miring.
 - **L1/L2 final menunggu anotasi manual** 5 titik per kendaraan + datasheet model. Detail: `reports/svld-vehicle-ruler-2026-11-27/README.md`.
 
+### 4.2.7 Template fixed berorientasi median VP (29 Nov)
+
+Uji "cetakan 3D" pada kontainer 20 ft TEMA Cawang: template ISO `6,058 × 2,438 × 2,591 m` dipaku, orientasi dari median VP `(651,48, 312,41)`, hanya `X,Y,Z0,delta` yang difit.
+
+| Kasus | IoU | Chamfer | Catatan |
+|---|---:|---:|---|
+| Template fixed, pose dash fit, `delta` bebas | **0,9737** | 1,56 px | |
+| Template fixed, pose dash fit, `delta=0` | 0,9731 | 1,54 px | yaw lemah teramati |
+| Template fixed, pose median VP, `delta=0` | 0,9720 | 1,59 px | VP cukup untuk orientasi |
+| Template fixed, `f` bebas + pose VP | 0,9743 | 1,51 px | `f=1111,4` (+2,66%) |
+
+- **Skala dash fit konsisten:** fit lama dengan `L/W` bebas memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**); `w_est≈3,60 m`. Ini validasi skala yang lebih kuat daripada `f` dari kontainer.
+- **`f` tidak bisa diganti kontainer:** profil `f` 900–1300 px memuncak di `1120` (+3,46%), tetapi gain IoU hanya 0,003 dan kurva lebar; `f` bisa dikompensasi dengan menggeser kontainer. Dash fit (RMS 1,101 px) tetap sumber `f`; kontainer adalah cek konsistensi.
+- **Median VP konsisten:** pitch `+0,085°`, yaw `+0,337°` vs dash fit; `delta=0` hanya menurunkan IoU 0,001. Untuk penempatan mesh, VP memadai.
+- **Batas:** sisi bawah kontainer tertutup bak truk; bbox template 10 px di atas mask, `Z0` bergeser 1,67–1,79 m. Jangan pakai `Z0`/`H` dari sisi bawah. Satu frame, satu target.
+- Detail: `reports/mesh-fit-vp/README.md`.
+
 ### 4.3 SVLD-3D
 
 - Test set: 2.237 citra, 8.142 objek; **7.396 Car, 745 Bus, 1 Truck**.
