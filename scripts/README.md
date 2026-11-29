@@ -245,7 +245,7 @@ Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan 
   scripts\svld_f_test_fit.py --ground-pose --out out\svld_f_test\ground
 ```
 
-Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <5%; f-only (pose GT) median **3,25%**, p90 **8,91%**, 15/24 <5% (koreksi ~10,2 pp); bbox-ground median **6,31%**, p90 **20,46%**, 9/24 <5%; pose-free/yawfixed ~10%. Bottleneck = pose/ground contact, bukan solver f; `veh_size` preset, kamera f GT independen. Detail: `../reports/svld-f-test/README.md`.
+Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <5%; f-only (pose GT) median **3,25%**, p90 **8,91%**, 15/24 <5% (koreksi ~10,2 pp); bbox-ground median **6,31%**, p90 **20,46%**, 9/24 <5%; pose-free/yawfixed ~10%. **Ganti pose GT dengan VP + bbox contact otomatis gagal:** `--vp-contact` 42,22% median, `--vp-fixed` 22,62%, p90 40-45%, 4-8/24 <20%. Bottleneck = pose/ground contact; 5 titik manual + lebar lajur per scene diperlukan. `veh_size` preset, kamera f GT independen. Detail: `../reports/svld-f-test/README.md`.
 
 ## Uji banding kalibrasi
 

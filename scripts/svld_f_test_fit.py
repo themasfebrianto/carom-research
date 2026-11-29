@@ -38,6 +38,31 @@ from svld_fit_dims import (
 CSV = Path("reports/svld-vehicle-ruler-2026-11-27/candidates.csv")
 MASK_DIR = Path("out/svld_f_test/masks")
 OUT = Path("out/svld_f_test")
+VP_CSV = Path("reports/svld-vp/vp_scene_median.csv")
+
+
+def load_scene_vp() -> dict:
+    out = {}
+    for r in csv.DictReader(VP_CSV.open(encoding="utf-8")):
+        if r["source_f"] != "gt":
+            continue
+        out[r["scene"]] = (float(r["u"]), float(r["v"]))
+    return out
+
+
+def pose_from_vp(u: float, v: float, focal: float,
+                 cx: float, cy: float, roll_deg: float = 0.0):
+    """SVLD/OpenCV road VP -> camera pitch/yaw (degrees)."""
+    xn = (u - cx) / focal
+    yn = (v - cy) / focal
+    roll = math.radians(roll_deg)
+    cr, sr = math.cos(roll), math.sin(roll)
+    tan_pitch = -sr * xn - cr * yn
+    pitch = math.atan(tan_pitch)
+    cos_pitch = math.cos(pitch)
+    tan_yaw = (-cr * xn + sr * yn) * cos_pitch
+    yaw = math.atan(tan_yaw)
+    return math.degrees(pitch), math.degrees(yaw)
 
 
 def iou_box(a, b) -> float:
@@ -87,6 +112,30 @@ def mask_iou_at_f(f, pose, dims, calib, width, height, crop, size, obs):
     return float(inter / union) if union else 0.0
 
 
+def vp_mask_iou(f, vp, dims, calib, gt, width, height, crop, size, obs):
+    phi_deg, theta_deg = pose_from_vp(vp[0], vp[1], float(f),
+                                      width / 2.0, height / 2.0)
+    c = dict(calib)
+    c["f_px"] = float(f)
+    c["phi_rad"] = math.radians(phi_deg)
+    c["theta_rad"] = math.radians(theta_deg)
+    ground = backproject_ground(gt[0] + gt[2] / 2.0, gt[1] + gt[3],
+                                c, width, height)
+    if ground is None:
+        return 0.0
+    L, W, H = dims
+    pts = project(box_corners([float(ground[0]), float(ground[1]), 0.0,
+                               L, W, H]), c, width, height)
+    pts = to_crop(pts, crop, size)
+    poly = cv2.convexHull(pts.astype(np.float32)).astype(np.int32)
+    pred = np.zeros((size, size), np.uint8)
+    cv2.fillPoly(pred, [poly], 1)
+    pred = pred > 0
+    inter = np.logical_and(pred, obs).sum()
+    union = np.logical_or(pred, obs).sum()
+    return float(inter / union) if union else 0.0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
@@ -96,6 +145,10 @@ def main() -> None:
                     help="fit f+X+Y with yaw fixed to the GT box yaw")
     ap.add_argument("--ground-pose", action="store_true",
                     help="use the GT bbox bottom + road plane for X,Y; fit f")
+    ap.add_argument("--vp-contact", action="store_true",
+                    help="camera pose from median VP + contact; yaw=0; fit f")
+    ap.add_argument("--vp-fixed", action="store_true",
+                    help="VP pose at GeoCalib f0 + contact fixed; fit f")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     out_dir = Path(args.out)
@@ -104,6 +157,12 @@ def main() -> None:
     rows = list(csv.DictReader(CSV.open(encoding="utf-8")))
     if args.limit:
         rows = rows[:args.limit]
+    scene_vp = load_scene_vp()
+    geo_path = OUT / "geocalib_results.csv"
+    geo_f = {}
+    if geo_path.exists():
+        geo_f = {r["id"]: float(r["f_geo"])
+                 for r in csv.DictReader(geo_path.open(encoding="utf-8"))}
 
     results = []
     pose_results = []
@@ -163,6 +222,101 @@ def main() -> None:
                          interpolation=cv2.INTER_NEAREST) > 0
         if obs.sum() < 50:
             print(f"[skip] {row['id']} empty mask crop")
+            continue
+
+        if args.vp_contact:
+            vp = scene_vp.get(row["scene"])
+            if vp is None:
+                print(f"[skip] {row['id']} no scene VP")
+                continue
+            iou_gt = vp_mask_iou(f_gt, vp, dims, calib, gt,
+                                 obj["width"], obj["height"], crop, 256, obs)
+            fs = np.linspace(0.55 * f_gt, 1.45 * f_gt, 361)
+            ious = np.array([vp_mask_iou(f, vp, dims, calib, gt,
+                                         obj["width"], obj["height"], crop,
+                                         256, obs) for f in fs])
+            i = int(np.argmax(ious))
+            lo = fs[max(0, i - 1)]
+            hi = fs[min(len(fs) - 1, i + 1)]
+            fs2 = np.linspace(lo, hi, 41)
+            ious2 = np.array([vp_mask_iou(f, vp, dims, calib, gt,
+                                          obj["width"], obj["height"], crop,
+                                          256, obs) for f in fs2])
+            j = int(np.argmax(ious2))
+            f_fit = float(fs2[j])
+            iou_fit = float(ious2[j])
+            results.append({
+                "id": row["id"], "class": row["class"],
+                "pose_source": "vp_contact",
+                "dist_m": float(row["dist_m"]),
+                "f_gt": round(f_gt, 2),
+                "f_fit": round(f_fit, 2),
+                "e_f_pct": round(100.0 * (f_fit - f_gt) / f_gt, 3),
+                "iou_gt_f": round(iou_gt, 4),
+                "iou_fit": round(iou_fit, 4),
+                "mask_px": int(mask.sum()),
+                "dims": [round(d, 3) for d in dims],
+            })
+            print(f"[ok] {row['id']} vp-contact f_gt={f_gt:.1f} "
+                  f"f_fit={f_fit:.1f} err={100*(f_fit-f_gt)/f_gt:+.2f}% "
+                  f"IoU {iou_gt:.3f}->{iou_fit:.3f}")
+            continue
+
+        if args.vp_fixed:
+            vp = scene_vp.get(row["scene"])
+            f0 = geo_f.get(row["id"])
+            if vp is None or f0 is None:
+                print(f"[skip] {row['id']} no VP/GeoCalib f")
+                continue
+            phi0, theta0 = pose_from_vp(vp[0], vp[1], f0,
+                                        obj["width"] / 2.0,
+                                        obj["height"] / 2.0)
+            c0 = dict(calib)
+            c0["f_px"] = f0
+            c0["phi_rad"] = math.radians(phi0)
+            c0["theta_rad"] = math.radians(theta0)
+            ground = backproject_ground(
+                gt[0] + gt[2] / 2.0, gt[1] + gt[3],
+                c0, obj["width"], obj["height"])
+            if ground is None:
+                print(f"[skip] {row['id']} ground backproject failed")
+                continue
+            Xg, Yg = float(ground[0]), float(ground[1])
+            iou_gt = mask_iou_at_f(f_gt, (Xg, Yg, 0.0), dims, c0,
+                                   obj["width"], obj["height"], crop, 256,
+                                   obs)
+            fs = np.linspace(0.40 * f0, 2.50 * f0, 421)
+            ious = np.array([mask_iou_at_f(f, (Xg, Yg, 0.0), dims, c0,
+                                           obj["width"], obj["height"], crop,
+                                           256, obs) for f in fs])
+            i = int(np.argmax(ious))
+            lo = fs[max(0, i - 1)]
+            hi = fs[min(len(fs) - 1, i + 1)]
+            fs2 = np.linspace(lo, hi, 41)
+            ious2 = np.array([mask_iou_at_f(f, (Xg, Yg, 0.0), dims, c0,
+                                            obj["width"], obj["height"], crop,
+                                            256, obs) for f in fs2])
+            j = int(np.argmax(ious2))
+            f_fit = float(fs2[j])
+            iou_fit = float(ious2[j])
+            results.append({
+                "id": row["id"], "class": row["class"],
+                "pose_source": "vp_fixed_contact",
+                "dist_m": float(row["dist_m"]),
+                "f_gt": round(f_gt, 2),
+                "f_geo": round(f0, 2),
+                "f_fit": round(f_fit, 2),
+                "e_geo_pct": round(100.0 * (f0 - f_gt) / f_gt, 3),
+                "e_f_pct": round(100.0 * (f_fit - f_gt) / f_gt, 3),
+                "iou_gt_f": round(iou_gt, 4),
+                "iou_fit": round(iou_fit, 4),
+                "mask_px": int(mask.sum()),
+                "dims": [round(d, 3) for d in dims],
+            })
+            print(f"[ok] {row['id']} vp-fixed f_gt={f_gt:.1f} "
+                  f"f_geo={f0:.1f} f_fit={f_fit:.1f} "
+                  f"err={100*(f_fit-f_gt)/f_gt:+.2f}% "
+                  f"IoU {iou_gt:.3f}->{iou_fit:.3f}")
             continue
 
         iou_gt = mask_iou_at_f(f_gt, (X, Y, yaw), dims, calib,
