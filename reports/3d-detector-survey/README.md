@@ -49,6 +49,7 @@
 - Keterbatasan paper: error naik saat pan angle kamera mendekati 0 deg (fitur panjang kendaraan tidak lengkap).
 - Implikasi: untuk kamera tetap, fine-tune per scene masih masuk akal; untuk generalisasi lintas lokasi, perlu data beragam/augmentasi.
 - **Uji forward pass CPU**: kode berjalan di PyTorch 2.13 setelah `pip install torchsummary torchstat`; 34,95M parameter, ~1,5 s/citra 512x512. Output: heatmap (3,128,128), center offset (2,128,128), vertex (16,128,128), size (3,128,128). Siap dipakai begitu ada weight/hasil training.
+- **Evaluasi checkpoint lokal (29 Nov 2026):** `checkpoint_best.pth` baru `epoch=13` (paper 100 epoch). Pada 60 citra/scene: vertex error **5,5–9,1 px**, 2D IoU **0,80–0,88**, tetapi box 3D visualnya sering terlalu besar/bergeser. Belum layak untuk PnP/`f`. Detail: `../centerloc3d-eval-2026-11-29/README.md`.
 
 ### Kenapa penting untuk kalibrasi
 

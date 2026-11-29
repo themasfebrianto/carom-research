@@ -1,0 +1,4 @@
+scene,n_images,objects,vertex_err_px,size_err_m,center_err_px,det_recall,det_iou_mean,det_iou_50,det_precision,loss_median,loss_p90,loss_max,seconds_per_image,epoch,run_tag
+scene_ac,60,231,9.12,0.089,2.03,1.0,0.8162,0.9827,0.8919,7.1259,23.3978,43.9843,5.761,13,full|all|b8
+scene_d,60,185,5.52,0.045,0.78,1.0,0.8774,1.0,0.9788,5.13,10.9941,19.0911,5.906,13,full|all|b8
+scene_e,60,84,5.62,0.041,0.59,1.0,0.8015,1.0,1.0,5.767,12.9137,17.6238,6.13,13,full|all|b8
