@@ -11,7 +11,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 29 November 2026: evaluasi checkpoint CenterLoc3D epoch 13 pada 3 scene SVLD; deteksi 2D baik, vertex/box 3D belum layak untuk PnP `f`
 - Tambahan 29 November 2026: deck presentasi 8 slide + CSV ringkas + demo PnP sederhana
 - Tambahan 29 November 2026: uji mesh generik vs parametrik untuk anchor `f`; mesh simple cukup untuk keypoint, bukan silhouette/bbox
-- Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), h profile 1D f 1111,4 (+2,66%); joint f/h + Z0 1,65-1,8 f 1118,5 (+3,31%), h 8,861; profil Z0 1,55-1,90 memberi f 1110-1151 dengan IoU datar, jadi Z0 saja belum cukup; perlu multi-frame/h independen
+- Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), h profile 1D f 1111,4 (+2,66%); joint f/h + Z0 1,65-1,8 f 1118,5 (+3,31%), h 8,861; profil Z0 1,55-1,90 memberi f 1110-1151 dengan IoU datar; multi-frame edge hybrid (t247 mask + t247.5 edge-only) memberi f 1123,4 (+3,77%), h 8,784, Z0 1,703
 
 ## Indeks
 
@@ -38,7 +38,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `timepass/` | Side-view Cawang dan fitting kontainer |
 | `cawang-container-anchor/` | **Anchor fisik Cawang**: 20 ft TEMA −0,2%; 40 ft SINKOR ambigu 40/45 ft |
 | `calib-compare/` | GeoCalib vs AnyCalib vs VP vs Cawang dengan anchor `w=3,60 m`; termasuk fusi `f` dan median VP + anchor per kamera |
-| `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → h profile f 1111,4 (+2,66%); joint f/h + Z0 1,65–1,8 → f 1118,5 (+3,31%), h 8,861; profil Z0 1,55–1,90 → f 1110–1151, IoU datar; Z0 saja belum cukup |
+| `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → h profile f 1111,4 (+2,66%); joint f/h + Z0 1,65–1,8 → f 1118,5 (+3,31%), h 8,861; profil Z0 1,55–1,90 → f 1110–1151, IoU datar; **multi-frame edge hybrid** → f 1123,4 (+3,77%), h 8,784, Z0 1,703 |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |

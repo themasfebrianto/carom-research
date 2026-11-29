@@ -14,8 +14,9 @@
 4. **VP bukan sekadar orientasi; ia menjaga f tetap teridentifikasi.** Kalau `delta` ikut bebas, `f` naik ke **1145,6 px** (+5,82%), sedangkan IoU hanya naik 0,0006. Yaw dan f saling menukar; memaku `delta=0` dari VP mencegah trade-off ini.
 5. **h profile 1D adalah estimator paling stabil.** Dengan f bebas dan Z0 bebas, IoU memuncak di **h=8,876**, memberi **f=1111,4** (+2,66% vs dash), `Z0=1,73`. h adalah output profil, bukan input dash; kebetulan cocok dengan dash.
 6. **Joint f/h dengan Z0 1,65-1,8 memberi salah satu lokal optimum:** f=**1118,5** (+3,31%), h=**8,861** (-0,17%), Z0=1,730, IoU=0,9742. Konsisten, tetapi bukan solusi unik.
-7. **Z0 profile tidak stabil.** Z0 1,55-1,90 -> f **1110-1151**, h 8,69-9,05, IoU 0,9734-0,9748. Z0 saja tidak bisa memaku f/h; h profile 1D lebih kuat. Untuk f yang benar-benar independen, perlu h independen atau multi-frame.
-8. **Dash fit tetap referensi yang lebih kuat.** Fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**). Mesh f +2,66% (h profile) atau +3,31% (joint) berada di basin f yang lebar; ini koreksi dari GeoCalib, belum pengganti dash fit.
+7. **Z0 profile tidak stabil.** Z0 1,55-1,90 -> f **1110-1151**, h 8,69-9,05, IoU 0,9734-0,9748. Z0 saja tidak bisa memaku f/h; h profile 1D lebih kuat.
+8. **Multi-frame edge hybrid memberi hasil independen:** f=**1123,4** (+3,77%), h=**8,784** (-1,03%), Z0=**1,703**. Frame kecil `t247.5` memakai **edge-only** karena mask-nya buruk (IoU 0,815), tetapi edge loss 0,91 px; frame besar `t247` memakai mask SAM2 + edge. Ini cluster dengan single/joint: f 1111-1123, h 8,78-8,88, Z0 1,70-1,73.
+9. **Dash fit tetap referensi yang lebih kuat.** Fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**). Mesh f +2,66% (h profile), +3,31% (joint), atau +3,77% (multi-frame) berada di basin f yang lebar; ini koreksi dari GeoCalib, belum pengganti dash fit.
 
 ---
 
@@ -209,6 +210,37 @@ Untuk menguji apakah Z0 bisa dijadikan anchor tunggal, Z0 dipaku pada beberapa n
 
 Jadi **Z0 saja bukan anchor yang cukup** untuk memisahkan f/h/Z0; permukaan IoU-nya datar dan punya beberapa lokal optimum. Joint tight 1118/8,861 adalah salah satu lokal optimum, bukan solusi unik. Profil h 1D (puncak 8,876, f=1111) lebih stabil karena hanya satu dimensi yang di-scan. Untuk f yang sepenuhnya independen, perlu **h independen** (survei tinggi kamera/RTK) atau **multi-frame** (gerak kontainer memberi parallax), bukan Z0 tunggal.
 
+### 4.7 Multi-frame + edge mesh fitting
+
+Dua frame kontainer yang sama pada jarak berbeda:
+
+| Frame | Waktu | Container | Mask |
+|---|---|---|---|
+| `t247` | 11:29:40 | besar (~167x163 px) | SAM2 container-only, baik |
+| `t247p5` | 11:29:41 | kecil (~94x105 px) | mask warna buruk; **tidak dipakai** |
+
+`f,h,Z0` di-share; `X,Y` per frame; `delta=0` dari VP. Frame `t247` memakai mask SAM2 + edge; frame `t247p5` **edge-only** (Canny distance transform), karena segmentation-nya sulit. Ini varian "mesh fitting saja kalau segmentasi sulit".
+
+| Metode | f (px) | h (m) | Z0 (m) | Error f | Bukti |
+|---|---:|---:|---:|---:|---|
+| Single-frame h profile | 1111,4 | 8,876 | 1,730 | +2,66% | IoU 0,97427 |
+| Joint f/h Z0 1,65-1,8 | 1118,5 | 8,861 | 1,730 | +3,31% | IoU 0,97419 |
+| Multi-frame mask (kedua mask) | 1119,7 | 8,254 | 1,167 | +3,43% | IoU 0,973/0,893; mask 247.5 bias |
+| **Multi-frame edge hybrid** | **1123,4** | **8,784** | **1,703** | **+3,77%** | edge 0,75/0,91 px; IoU 0,973/0,815 |
+| Multi-frame edge-only | 1143,5 | 9,159 | 2,167 | +5,63% | edge 0,52/0,98 px; drift ke batas |
+| Dash fit | 1082,58 | 8,876 | 1,772 | 0 | referensi |
+
+![Multi-frame edge t247](overlays/multiframe_edge_t247.jpg)
+
+![Multi-frame edge t247p5 - mask buruk, edge bagus](overlays/multiframe_edge_t247p5.jpg)
+
+- **Hybrid edge memberi f=1123,4 (+3,77%), h=8,784 (-1,03%), Z0=1,703**, tanpa input f/h/Z0 dari dash. Yang dipakai hanya ISO container, VP, mask SAM2 t247, dan edge map.
+- **Frame 247.5: mask IoU hanya 0,815, tetapi edge loss 0,91 px.** Box proyeksi menempel ke tepi kontainer meskipun segmentation-nya buruk. Ini persis kasus "mesh fitting saja kalau segmentasi sulit".
+- **Edge-only kedua frame drift** ke f=1143,5 (+5,63%), h=9,159, Z0=2,167 (batas atas). Tanpa mask area/scale di t247, edge saja tidak cukup mengunci skala. Mask SAM2 t247 tetap diperlukan sebagai anchor skala; frame kecil cukup edge.
+- **Cluster konsisten:** f 1111-1123 (+2,66 s/d +3,77%), h 8,78-8,88, Z0 1,70-1,73. Multi-frame edge konvergen ke wilayah yang sama dengan single-frame/joint, tanpa memakai h/Z0/f dash.
+- **Pitch multi-frame:** pada f=1123,4, pitch VP=2,426 deg vs dash 2,432 (-0,006 deg). Konsistensi silang yang kuat.
+- **Dash fit tetap referensi lebih kuat** (L/W ISO 0,20%/0,04%); f multi-frame +3,77% masih koreksi mesh, belum pengganti.
+
 ---
 
 ## 5. Perbandingan dengan dash fit GT
@@ -223,7 +255,7 @@ Jadi **Z0 saja bukan anchor yang cukup** untuk memisahkan f/h/Z0; permukaan IoU-
 | IoU | 0,95732 | **0,97427** | 0,97419 | 0,97366 (dash pose) | |
 | Chamfer | 2,220 px | **1,505 px** | 1,519 px | 1,556 px (dash pose) | |
 
-**Temuan penting:** koreksi f dari 989 ke 1111 juga membawa **pitch VP** dari 2,754 deg ke 2,452 deg, hanya **+0,020 deg** dari dash fit 2,432 deg. Joint f/h yang **tidak memakai h dash** (Z0 1,65-1,8) memberi f=1118,5, h=**8,861**, pitch=**2,437** (+0,005 deg). Artinya f/h yang membuat kontainer pas juga membuat pitch VP hampir sama dengan dash fit. Ini konsistensi silang yang kuat: mesh tidak sekadar menggeser f untuk mengecilkan IoU.
+**Temuan penting:** koreksi f dari 989 ke 1111 juga membawa **pitch VP** dari 2,754 deg ke 2,452 deg, hanya **+0,020 deg** dari dash fit 2,432 deg. Joint f/h yang **tidak memakai h dash** (Z0 1,65-1,8) memberi f=1118,5, h=**8,861**, pitch=**2,437** (+0,005 deg). **Multi-frame edge hybrid** memberi f=1123,4, h=8,784, Z0=1,703, pitch=**2,426 deg** (-0,006 deg). Artinya f/h yang membuat kontainer pas juga membuat pitch VP hampir sama dengan dash fit. Ini konsistensi silang yang kuat: mesh tidak sekadar menggeser f untuk mengecilkan IoU.
 
 **Yaw tidak ikut membaik:** yaw VP tetap +0,321 deg dari dash. Kontainer hampir simetris, jadi yaw lemah teramati; VP memberi yaw, bukan silhouette. Ini alasan `delta=0` dipakai. Kalau `delta` bebas, f naik ke 1145,6 (+5,82%) dan image yaw menjadi 0,857 deg (makin jauh dari dash) dengan IoU hanya +0,0006. Trade-off f-yaw ini nyata.
 
@@ -236,7 +268,7 @@ Jadi **Z0 saja bukan anchor yang cukup** untuk memisahkan f/h/Z0; permukaan IoU-
 - Mesh bisa mencari `f` **hanya jika ukuran metrik objek diketahui**. Untuk Avanza: datasheet L/W/H + wheelbase/roof + VP + silhouette -> f. Untuk mobil yang tidak dikenal model/year-nya, tidak ada skala metrik; mesh tidak bisa menentukan f.
 - Kontainer 20 ft adalah target paling bersih: dimensi ISO, tinggi standard, dan mask container-only. Avanza membutuhkan model/year yang tepat; generasi salah 5-10 cm langsung menggeser f.
 - Untuk mobil, `H`/`W` harus didefinisikan sama dengan datasheet (tanpa spion, tanpa roof rail) dan kontak ban harus terlihat. Sisi bawah adalah titik lemah yang sama seperti kontainer.
-- Pipeline ini menjawab tujuan session: **f dari GeoCalib + VP + mesh**, dengan dash fit sebagai pembanding. Hasilnya: f GeoCalib -8,6%; h profile 1D f=1111 (+2,66%); joint f/h +3,31% dengan h=8,861 (tanpa h dash). Profil Z0 menunjukkan f/h/Z0 belum unik; perlu multi-frame atau h independen, bukan Z0 tunggal.
+- Pipeline ini menjawab tujuan session: **f dari GeoCalib + VP + mesh**, dengan dash fit sebagai pembanding. Hasilnya: f GeoCalib -8,6%; h profile 1D f=1111 (+2,66%); joint f/h +3,31%; **multi-frame edge hybrid f=1123 (+3,77%), h=8,784, Z0=1,703**. Multi-frame memakai edge mesh fitting di frame kecil yang mask-nya buruk. Z0 tunggal tidak cukup; multi-frame/edge adalah arah yang benar.
 
 ---
 
@@ -273,11 +305,17 @@ Jadi **Z0 saja bukan anchor yang cukup** untuk memisahkan f/h/Z0; permukaan IoU-
 | `fit_joint_f_h_z0prior.json` | joint f/h, Z0 1,55-1,9 |
 | `fit_joint_f_h_z0_tight.json` | joint f/h, Z0 1,65-1,8 (utama) |
 | `fit_joint_f_h_z0_tight_seed1.json` | cek seed 1 |
+| `fit_multiframe_mask.json` | multi-frame mask kedua frame |
+| `fit_multiframe_edge.json` | multi-frame edge hybrid (utama) |
+| `fit_multiframe_edge_only.json` | edge-only kedua frame (drift) |
 | `fit_dash_free.json`, `fit_vp_delta0.json` | Sanity dash/VP |
-| `overlays/` | Overlay GeoCalib fixed/free/delta, joint f/h, dash, VP, perbandingan box lama/baru |
+| `overlays/` | Overlay GeoCalib fixed/free/delta, joint f/h, multi-frame edge, dash, VP, perbandingan box lama/baru |
 | `template_geocalib_free_f.obj` | Box template pada pose f mesh |
-| `../../scripts/mesh_fit/vp_template_fit.py` | Fitter template fixed + VP + f bebas |
-| `../../scripts/mesh_fit/run_cawang_20ft.py` | Pipeline GeoCalib + VP + mesh, profil, sensitivitas h |
+| `../../scripts/mesh_fit/vp_template_fit.py` | Fitter template fixed + VP + f/h bebas |
+| `../../scripts/mesh_fit/run_cawang_20ft.py` | Pipeline GeoCalib + VP + mesh, profil f/h/Z0 |
+| `../../scripts/mesh_fit/run_multiframe.py` | Multi-frame mask (dua frame) |
+| `../../scripts/mesh_fit/run_multiframe_edge.py` | Multi-frame edge hybrid / edge-only |
+| `../../scripts/mesh_fit/make_mask_247p5.py` | Mask merah container t247.5 (input crop edge-only) |
 
 Reproduksi:
 
@@ -302,14 +340,18 @@ $env:PYTHONWARNINGS = "ignore"
   --y-bounds 2,15 --fix-delta --free-f `
   --out out\mesh_fit\cawang_20ft\geocalib_free_f `
   --title "GeoCalib + VP + mesh, f free"
+
+# 4. Multi-frame edge hybrid
+& $py scripts\mesh_fit\make_mask_247p5.py
+& $py scripts\mesh_fit\run_multiframe_edge.py --out out\mesh_fit\multiframe_edge
 ```
 
 ---
 
 ## 9. Langkah berikutnya
 
-1. **Multi-frame `t=246-249`** - gerak kontainer sepanjang jalan memberi parallax; fit bersama f/h/Z0 dengan `X,Y` per frame. Ini kandidat terkuat untuk memutus degenerasi f/h/Z0 tanpa anchor eksternal.
+1. **Multi-frame edge dengan 3-5 frame/kontainer** - tambah `t=246.5/248.0` dengan edge-only, dan kontainer 20 ft lain; cek stabilitas f/h/Z0. Dua frame sudah memberi f=1123,4, h=8,784, Z0=1,703.
 2. **Ukur `h` independen** (survei tinggi kamera/RTK); dengan h diketahui, f dari mesh = 1111 (+2,66%) dan Z0 tidak perlu prior.
-3. **Z0 terukur + multi-frame**: ukur tinggi bak trailer dengan meteran/spesifikasi, lalu ulangi joint fit; cek apakah f stabil terhadap Z0.
+3. **Z0 terukur + multi-frame edge**: ukur tinggi bak trailer dengan meteran/spesifikasi, lalu ulangi fit; cek apakah f stabil terhadap Z0.
 4. **Template mobil** (Fortuner BELMERA / Avanza) + YOLO26-seg + refinement tepi; jalankan protokol f yang sama. Ini menguji mesh non-box dan model/year yang sebenarnya.
 5. **Per-edge metric** untuk sisi bawah; saat ini sisi bawah 10 px tidak terlihat di Chamfer rata-rata.

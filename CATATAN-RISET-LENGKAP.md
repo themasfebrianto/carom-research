@@ -219,13 +219,15 @@ Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. T
 | GeoCalib, `f` fixed | 989,4 | **−8,61%** | 8,876 (input) | 0,9573 |
 | **Mesh, `f` bebas, h fixed** | **1111,4** | **+2,66%** | 8,876 (input) | **0,9743** |
 | **Mesh, joint f/h, Z0 1,65–1,8** | **1118,5** | **+3,31%** | **8,861 (fit)** | 0,9742 |
+| **Multi-frame edge hybrid** | **1123,4** | **+3,77%** | **8,784 (fit)** | 0,9742/edge |
 | Mesh, `f` bebas, `delta` bebas | 1145,6 | +5,82% | 8,876 (input) | 0,9748 |
 | Dash fit (referensi) | 1082,58 | 0 | 8,876 | — |
 
 - **Koreksi |error| 8,61% → 2,66%** (h fixed) atau **→ 3,31%** (joint h). f GeoCalib terlalu rendah; template 20 ft mendorong f ke 1111–1118.
 - **h bisa di-fit, tetapi belum unik:** joint f/h dengan prior `Z0=1,65–1,8 m` memberi h=**8,861** (−0,17% vs dash), f=**1118,5** (+3,31%), Z0=1,730, IoU=0,97419. Seed 0/1: f 1118–1125 (~0,6%), h 8,84–8,86. Pitch joint 2,437° vs dash 2,432° (+0,005°). Ini salah satu lokal optimum; lihat profil Z0 di bawah.
 - **Tanpa Z0 sempit, f/h/Z0 degenerate:** Z0 bebas → f=1133, h=8,26, Z0=1,13; prior lebar → f=1129, h=8,62, Z0=1,56; IoU semuanya ~0,9734. Prior/ukuran `Z0` (tinggi bak trailer) diperlukan.
-- **Profil Z0 tidak stabil:** Z0 1,55–1,90 → f **1110–1151**, h 8,69–9,05, IoU 0,9734–0,9748. IoU tertinggi di Z0=1,75 memberi f=1149 (+6,12%, di luar gate 5%); Z0=1,90 memberi f=1110 (+2,58%) tetapi h=9,05. Z0 saja bukan anchor yang cukup; h profile 1D (puncak 8,876, f=1111) lebih stabil. Perlu multi-frame atau h independen.
+- **Profil Z0 tidak stabil:** Z0 1,55–1,90 → f **1110–1151**, h 8,69–9,05, IoU 0,9734–0,9748. IoU tertinggi di Z0=1,75 memberi f=1149 (+6,12%, di luar gate 5%); Z0=1,90 memberi f=1110 (+2,58%) tetapi h=9,05. Z0 saja bukan anchor yang cukup; h profile 1D (puncak 8,876, f=1111) lebih stabil.
+- **Multi-frame edge hybrid (t247 + t247.5):** frame t247 pakai mask SAM2 + edge; frame t247.5 **edge-only** karena mask-nya buruk (IoU 0,815), tetapi edge loss 0,91 px. Hasil: f=**1123,4** (+3,77%), h=**8,784** (−1,03%), Z0=**1,703**, pitch 2,426° vs dash 2,432°. Edge-only kedua frame drift ke f=1143,5 (+5,63%), h=9,159, Z0=2,167; mask t247 tetap diperlukan sebagai anchor skala. Cluster f 1111–1123, h 8,78–8,88, Z0 1,70–1,73.
 - **VP menjaga f:** kalau `delta` ikut bebas, f naik ke 1145,6 (+5,82%) sedangkan IoU hanya +0,0006. Yaw dan f saling menukar; `delta=0` dari VP adalah regularisasi penting.
 - **Dash fit tetap referensi lebih kuat:** fit lama `L/W` bebas pada f dash memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**), `w_est≈3,60 m`. Mesh f +3,31% adalah koreksi GeoCalib yang konsisten, bukan pengganti.
 - **Batas:** sisi bawah kontainer 10 px di atas mask; `H` standard 2,591 m; satu frame/target; dash fit di-anchor `w=3,60 m`. Detail: `reports/mesh-fit-vp/README.md`.

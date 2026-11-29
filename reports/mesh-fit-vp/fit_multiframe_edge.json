@@ -1,0 +1,44 @@
+{
+  "method": "multiframe_edge_mesh_fit",
+  "frames": [
+    {
+      "name": "t247",
+      "image": "out/timepass/t247.jpg",
+      "mask": "out/timepass/gsam2_20ft/container_mask_0.npy",
+      "X_m": 28.144,
+      "Y_m": 7.762,
+      "iou_mask": 0.97344,
+      "chamfer_mask_px": 1.569,
+      "edge_loss": 0.01504,
+      "use_mask": true
+    },
+    {
+      "name": "t247p5",
+      "image": "out/timepass/c20b_247.5.jpg",
+      "mask": "out/timepass/c20b_247.5_red_trim.npy",
+      "X_m": 45.473,
+      "Y_m": 7.947,
+      "iou_mask": 0.81536,
+      "chamfer_mask_px": 9.601,
+      "edge_loss": 0.01827,
+      "use_mask": false
+    }
+  ],
+  "f_px": 1123.37,
+  "h_m": 8.784,
+  "Z0_m": 1.703,
+  "e_f_vs_dash_pct": 3.768,
+  "e_h_vs_dash_pct": -1.032,
+  "delta_deg": 0.0,
+  "template_m": {
+    "L": 6.058,
+    "W": 2.438,
+    "H": 2.591
+  },
+  "vp": [
+    651.4814,
+    312.4081
+  ],
+  "loss": 0.026285,
+  "note": "edge Canny distance for both frames; t247 also uses SAM2 mask; t247.5 edge-only"
+}
