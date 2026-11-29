@@ -149,6 +149,8 @@ def main() -> None:
                     help="camera pose from median VP + contact; yaw=0; fit f")
     ap.add_argument("--vp-fixed", action="store_true",
                     help="VP pose at GeoCalib f0 + contact fixed; fit f")
+    ap.add_argument("--ids", default="", help="comma-separated candidate ids")
+    ap.add_argument("--dims", default="", help="override L,W,H (factory anchor)")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     out_dir = Path(args.out)
@@ -157,6 +159,7 @@ def main() -> None:
     rows = list(csv.DictReader(CSV.open(encoding="utf-8")))
     if args.limit:
         rows = rows[:args.limit]
+    only_ids = set(x.strip() for x in args.ids.split(",") if x.strip())
     scene_vp = load_scene_vp()
     geo_path = OUT / "geocalib_results.csv"
     geo_f = {}
@@ -167,6 +170,8 @@ def main() -> None:
     results = []
     pose_results = []
     for row in rows:
+        if only_ids and row["id"] not in only_ids:
+            continue
         mask_path = MASK_DIR / f"{row['id']}.npy"
         if not mask_path.exists():
             print(f"[skip] {row['id']} no mask")
@@ -197,6 +202,8 @@ def main() -> None:
         calib = obj["calib_data"]
         f_gt = float(calib["f_px"])
         dims = (float(obj["L_gt"]), float(obj["W_gt"]), float(obj["H_gt"]))
+        if args.dims:
+            dims = tuple(float(x) for x in args.dims.split(","))
         # GT box pose from the annotated 2D box vertices (not used as image
         # evidence; only to place the known template).
         fit = fit_object(obj["vertex2d"], calib, obj["width"], obj["height"],

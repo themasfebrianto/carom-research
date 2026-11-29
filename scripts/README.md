@@ -247,6 +247,15 @@ Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan 
 
 Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <5%; f-only (pose GT) median **3,25%**, p90 **8,91%**, 15/24 <5% (koreksi ~10,2 pp); bbox-ground median **6,31%**, p90 **20,46%**, 9/24 <5%; pose-free/yawfixed ~10%. **Ganti pose GT dengan VP + bbox contact otomatis gagal:** `--vp-contact` 42,22% median, `--vp-fixed` 22,62%, p90 40-45%, 4-8/24 <20%. Bottleneck = pose/ground contact; 5 titik manual + lebar lajur per scene diperlukan. `veh_size` preset, kamera f GT independen. Detail: `../reports/svld-f-test/README.md`.
 
+**Anchor kendaraan:** Higer KLQ6129GAHEVC (badge di `003368`; instance route 313 `0cam_bus_000667`), dimensi pabrik **12,0 × 2,55 × 3,38 m** vs preset SVLD 12,6 × 2,75 × 2,8. Perintah:
+
+```powershell
+& $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
+  --dims 12.0,2.55,3.38 --out out\svld_f_test\higer_anchor_factory
+```
+
+Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
+
 ## Uji banding kalibrasi
 
 Skrip di `scripts/calib_compare/` membandingkan GeoCalib, AnyCalib, VP, dan Cawang dengan anchor `w = 3,60 m`. Hasil dan batasannya ada di `reports/calib-compare/README.md`.
