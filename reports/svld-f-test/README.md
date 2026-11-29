@@ -8,11 +8,12 @@
 ## 1. Ringkasan
 
 1. **f-only dengan pose box GT** (X/Y/yaw dari anotasi, dimensi GT): median |error f| **3,25%**, p90 **8,91%**, **15/24** lulus <5%, **23/24** lulus <10%, **23/24** lulus <20%.
-2. **Dengan pose realistis** (X/Y dari bbox bawah + bidang jalan, yaw GT, dimensi GT): median **6,31%**, p90 **20,46%**, **9/24** <5%, **15/24** <10%, **21/24** <20%.
-3. **Kalau X/Y ikut bebas:** f+X+Y (yaw GT) median **10,08%**, p90 **19,33%**; f+X+Y+yaw median **10,38%**, p90 **21,90%**. f dan jarak/pose saling menukar.
-4. **Bottleneck bukan solver f, tapi pose/ground contact.** Dengan pose GT, f ~3%; dengan bbox-ground, median ~6% tapi p90 ~20%; dengan pose bebas, ~10%.
-5. **Bias sistematis negatif:** median signed f-only **-3,20%**, ground **-5,95%**. Mask YOLO body lebih kecil dari box GT (ground clearance/roda); box template juga kasar.
-6. **`veh_size` SVLD adalah preset anotasi, bukan ukuran meteran.** Kamera f GT independen, jadi error f valid untuk geometri citra/pose, tetapi tetap kondisional pada dimensi box anotasi.
+2. **GeoCalib per image gagal di SVLD:** median **14,73%**, p90 **31,80%**, hanya **5/24** <5%. Mesh f pose GT mengoreksi ke **3,25%**, sekitar **10,2 poin persentase** lebih baik.
+3. **Dengan pose realistis** (X/Y dari bbox bawah + bidang jalan, yaw GT, dimensi GT): median **6,31%**, p90 **20,46%**, **9/24** <5%, **15/24** <10%, **21/24** <20%.
+4. **Kalau X/Y ikut bebas:** f+X+Y (yaw GT) median **10,08%**, p90 **19,33%**; f+X+Y+yaw median **10,38%**, p90 **21,90%**. f dan jarak/pose saling menukar.
+5. **Bottleneck bukan solver f, tapi pose/ground contact.** Dengan pose GT, f ~3%; dengan bbox-ground, median ~6% tapi p90 ~20%; dengan pose bebas, ~10%.
+6. **Bias sistematis negatif:** median signed f-only **-3,20%**, ground **-5,95%**. Mask YOLO body lebih kecil dari box GT (ground clearance/roda); box template juga kasar.
+7. **`veh_size` SVLD adalah preset anotasi, bukan ukuran meteran.** Kamera f GT independen, jadi error f valid untuk geometri citra/pose, tetapi tetap kondisional pada dimensi box anotasi.
 
 ---
 
@@ -68,6 +69,21 @@ Bbox bawah + bidang jalan tidak cukup untuk truk/bus: kontak/ground point dari b
 - `s0c_truck_000630`: ground -35,29%; bbox/ground truk tidak akurat.
 - `s0r_car_006645`: f-only -8,35%; sudut 13,3 deg (oblique), mask IoU 0,50.
 
+### 3.4 GeoCalib baseline vs mesh f
+
+GeoCalib dijalankan per citra pada 24 kandidat yang sama; f GT tetap independen.
+
+| Sumber f | Median abs | p90 abs | Maks | <5% | <10% | <20% |
+|---|---:|---:|---:|---:|---:|---:|
+| GeoCalib per image | **14,73%** | 31,80% | 56,84% | 5/24 | 8/24 | 16/24 |
+| Mesh f, pose GT | **3,25%** | 8,91% | 22,35% | 15/24 | 23/24 | 23/24 |
+| Mesh f, bbox-ground | 6,31% | 20,46% | 35,29% | 9/24 | 15/24 | 21/24 |
+
+- **GeoCalib f pada SVLD buruk:** median 14,73%, p90 31,80%; hanya 5/24 <5% dan 8/24 <10%. Ini konsisten dengan temuan repo: GeoCalib tidak reliabel di SVLD.
+- **Mesh f (pose GT) mengoreksi ~10,2 poin persentase:** median 14,73% -> 3,25%; 23/24 <20%, 23/24 <10%.
+- **Tapi mesh f pose GT memakai pose oracle.** Dengan pose bbox-ground, median 6,31%, p90 20,46%, 21/24 <20%. Jadi koreksi f nyata, tetapi akurasi deployable dibatasi pose/ground contact.
+- **GeoCalib + VP end-to-end belum diuji penuh:** pilot ini memakai kamera `phi/theta/h` GT untuk mesh, bukan pose dari VP. Langkah berikutnya adalah mengganti pose GT dengan VP + kontak, lalu ulangi.
+
 ---
 
 ## 4. Interpretasi
@@ -77,6 +93,7 @@ Bbox bawah + bidang jalan tidak cukup untuk truk/bus: kontak/ground point dari b
 3. **Bias negatif sistematis.** YOLO mask adalah body, bukan box penuh (ground clearance/roda). f-only signed -3,2%, ground -5,95%; koreksi bias atau template body (bukan box) bisa memperbaiki.
 4. **Gate 20% vs 5%.** f-only 23/24 <20% (p90 8,91%), ground 21/24 <20% (p90 20,46%). Kalau gate-nya 20%, hampir semua lulus, tetapi p90 ground tepat di batas dan truk bias -22%; **bukan klaim 20% yang bersih**. Gate 5% hanya 15/24 (pose GT) atau 9/24 (ground).
 5. **SVLD bukan GT dimensi fisik.** `veh_size` preset anotasi; kamera f GT independen. Error f valid sebagai uji geometri/pose, bukan validasi dimensi kendaraan.
+6. **GeoCalib baseline:** median 14,73% (p90 31,80%), jadi GeoCalib sendiri tidak layak untuk f di SVLD. Mesh f pose GT 3,25% menunjukkan koreksi besar; tetapi pipeline deployable harus mengganti pose GT dengan VP + kontak. Dengan bbox-ground, f 6,31% median (p90 20,46%).
 
 ---
 
@@ -110,9 +127,12 @@ Bbox bawah + bidang jalan tidak cukup untuk truk/bus: kontak/ground point dari b
 | `ground_results.csv`, `ground_summary.json` | X/Y bbox-ground |
 | `yawfixed_results.csv`, `yawfixed_summary.json` | f+X+Y, yaw GT |
 | `posefree_results.csv`, `posefree_summary.json` | f+X+Y+yaw |
+| `geocalib_results.csv` | GeoCalib per image (f, pitch, roll, uncertainty) |
+| `geocalib_compare.csv`, `geocalib_compare_summary.json` | GeoCalib vs mesh f vs GT |
 | `masks_meta.json` | 24 deteksi YOLO + bbox IoU |
 | `../../scripts/svld_f_test_export_masks.py` | Export mask YOLO |
 | `../../scripts/svld_f_test_fit.py` | Fit f / pose variants |
+| `../../scripts/svld_f_test_geocalib.py` | GeoCalib batch + compare |
 
 Reproduksi:
 
@@ -132,4 +152,7 @@ $py = "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe"
 # pose variants
 & $py scripts\svld_f_test_fit.py --fix-yaw
 & $py scripts\svld_f_test_fit.py --pose-free
+
+# GeoCalib baseline + compare
+& $py scripts\svld_f_test_geocalib.py
 ```

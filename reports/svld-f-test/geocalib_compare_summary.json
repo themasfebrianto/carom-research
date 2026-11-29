@@ -1,0 +1,23 @@
+{
+  "n": 24,
+  "geocalib_f": {
+    "n": 24,
+    "median": 14.733,
+    "p90": 31.795,
+    "max": 56.843,
+    "pass_5pct": 5,
+    "pass_10pct": 8,
+    "pass_20pct": 16
+  },
+  "mesh_f_pose_gt": {
+    "n": 24,
+    "median": 3.25,
+    "p90": 8.91,
+    "max": 22.35,
+    "pass_5pct": 15,
+    "pass_10pct": 23,
+    "pass_20pct": 23
+  },
+  "median_improvement_pp": 10.242,
+  "note": "mesh f is the f-only pose-GT variant; camera f GT is independent; GeoCalib f per image"
+}

@@ -12,7 +12,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 29 November 2026: deck presentasi 8 slide + CSV ringkas + demo PnP sederhana
 - Tambahan 29 November 2026: uji mesh generik vs parametrik untuk anchor `f`; mesh simple cukup untuk keypoint, bukan silhouette/bbox
 - Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), h profile 1D f 1111,4 (+2,66%); joint f/h + Z0 1,65-1,8 f 1118,5 (+3,31%), h 8,861; profil Z0 1,55-1,90 memberi f 1110-1151 dengan IoU datar; multi-frame edge hybrid (t247 mask + t247.5 edge-only) memberi f 1123,4 (+3,77%), h 8,784, Z0 1,703
-- Tambahan 29 November 2026: pilot validasi f di SVLD-3D (24 kendaraan); f-only pose GT median 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; bottleneck pose/ground, bukan solver f; `veh_size` preset, kamera f GT independen
+- Tambahan 29 November 2026: pilot validasi f di SVLD-3D (24 kendaraan); GeoCalib median 14,73% (p90 31,80%), mesh f pose GT 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; koreksi mesh ~10,2 pp; bottleneck pose/ground, `veh_size` preset
 
 ## Indeks
 
@@ -40,7 +40,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `cawang-container-anchor/` | **Anchor fisik Cawang**: 20 ft TEMA −0,2%; 40 ft SINKOR ambigu 40/45 ft |
 | `calib-compare/` | GeoCalib vs AnyCalib vs VP vs Cawang dengan anchor `w=3,60 m`; termasuk fusi `f` dan median VP + anchor per kamera |
 | `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → h profile f 1111,4 (+2,66%); joint f/h + Z0 1,65–1,8 → f 1118,5 (+3,31%), h 8,861; profil Z0 1,55–1,90 → f 1110–1151, IoU datar; **multi-frame edge hybrid** → f 1123,4 (+3,77%), h 8,784, Z0 1,703 |
-| `svld-f-test/` | **Pilot validasi f di SVLD-3D**: 24 kendaraan; f-only pose GT median 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; pose/ground adalah bottleneck; `veh_size` preset |
+| `svld-f-test/` | **Pilot validasi f di SVLD-3D**: 24 kendaraan; GeoCalib 14,73% (p90 31,80%), mesh f pose GT 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; koreksi mesh ~10,2 pp; pose/ground bottleneck; `veh_size` preset |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |
