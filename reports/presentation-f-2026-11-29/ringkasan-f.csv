@@ -1,0 +1,17 @@
+﻿kelompok,metode,error_f_median,pass_rate,status,catatan
+Model f,GeoCalib,"14,9%",20/100,Gagal,Hanya session0_centre; 0cam 1.810 vs 3.744 px
+Model f,AnyCalib,"18,2%",6/100,Gagal,Lebih buruk dari GeoCalib
+Model f,Fusion Geo+Any,"17,0%",17/100,Gagal,"Bias searah; anchor per kamera 4,28%"
+VP,VP jalan + f GT,"0,20° pitch",95/100 pose,Untuk pose,"Bukan estimator f; Δyaw 0,05°"
+VP,VP jalan + f GeoCalib,"2,46° pitch",47/100 pose,Gagal,48/53 kegagalan murni f
+VP,VP vertikal otomatis,"77,6% / 9,0%",0/2; 4/18,Gagal,0cam; 1cam; sudut 35–43°
+VP,Gravitasi + VP,"20,2%",20/100,Gagal,Hanya session0_centre 20/20
+VP,GlobustVP,—,0 inlier,Gagal,Vertikal 24–35°
+VP,Stop line / crosswalk,—,0/14.592,Tidak feasible,Tidak ada crosswalk di SVLD
+Anchor,Lane fit + lebar lajur,60–64%,0/45,Gagal,RMS 11–139 px
+Anchor,Lebar lajur,"2,7–3,56 m",—,Tidak universal,"3,6 m hanya asumsi"
+Box,3D box GT world-space,"0,0103%",50/50 <1%,Batas atas,Box GT = self-consistency
+Box,3D box realistic noise,"1,86%",140/150 <5%,Target,"Dim 3%, pos 0,3 m, yaw 2°, 2D 1 px"
+Detector,CenterLoc3D epoch 13,"vertex 5,5–9,1 px",—,Belum layak,"2D IoU 0,80–0,88; box 3D meleset"
+Detector,yolo3Dbbox,H20/W7/L15,—,Belum layak,Dimensi box buruk
+Anchor,Kontainer 20 ft Cawang,"0,2%",—,Terbukti,"6,046 vs 6,058 m"

@@ -9,6 +9,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 26 November 2026: laporan fusi `f` GeoCalib+AnyCalib untuk Cawang dan untuk GT SVLD, beserta tabel ringkasannya
 - Tambahan 27 November 2026: laporan geolokasi CCTV Bina Marga + cakupan KartaView, laporan dash + garis solid untuk memutus degenerasi `f`, diagnosis kegagalan GeoCalib + garis VP per citra, dan tool + pilot vehicle-ruler L1/L2 di SVLD
 - Tambahan 29 November 2026: evaluasi checkpoint CenterLoc3D epoch 13 pada 3 scene SVLD; deteksi 2D baik, vertex/box 3D belum layak untuk PnP `f`
+- Tambahan 29 November 2026: deck presentasi 8 slide + CSV ringkas + demo PnP sederhana
 
 ## Indeks
 
@@ -29,6 +30,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `svld-calib-fusion/` | **AnyCalib + fusion f + lane fit**: AnyCalib 6/100; VP+Any 34/100; lane fit 0/45; fusi buta 17/100 vs GeoCalib 20/100, anchor per kamera 4,28% |
 | `svld-vehicle-vp/` | **PerspectiveFields + vehicle VP + 3D box PnP**: PF gagal 4/5 scene; deep_vp dicek; 3D box GT f 0,00-0,21% |
 | `centerloc3d-eval-2026-11-29/` | **Evaluasi checkpoint CenterLoc3D epoch 13**: 60 citra/scene; vertex 5,5–9,1 px; box 3D belum layak PnP |
+| `presentation-f-2026-11-29/` | **Deck presentasi f**: 8 slide, CSV ringkas, demo PnP sederhana |
 | `3d-detector-survey/` | **Survey 3D detector**: CenterLoc3D (SVLD, no weights), BEVHeight++/CoBEV (pretrained roadside), Pro3D, MonoDGP, 3D-MOOD |
 | `keypoint/` | Detectability keypoint dan mask-based fitting pada SVLD |
 | `timepass/` | Side-view Cawang dan fitting kontainer |
