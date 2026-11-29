@@ -1,13 +1,19 @@
 ﻿#!/usr/bin/env python
-"""Run the VP-oriented fixed-template experiment on the Cawang 20 ft TEMA.
+"""Find f from GeoCalib + median VP + a fixed-size mesh template.
 
-Target: ISO 20 ft container, L=6.058 m, W=2.438 m, H=2.591 m.
-Camera: Cawang dash fit GT (f=1082.58, pitch=2.432 deg, yaw=0.271 deg,
-h=8.876 m) and the Cawang median VP (651.4814, 312.4081).
+Target: ISO 20 ft TEMA container in Cawang, L=6.058 m, W=2.438 m, H=2.591 m.
+Input pose: GeoCalib focal length f0 and the Cawang median VP
+(651.4814, 312.4081).  The container template is fixed; the fit solves f,
+X, Y, Z0 (and optionally delta).  The dash fit is used only as the external
+reference/GT comparison, never as the input focal length.
 
-The container is a fixed-size box. We fit only X, Y, Z0 and (optionally)
-delta. The ISO dimensions are never fitted. The comparison against the dash
-fit is a consistency check, not an independent ground truth.
+Pipeline:
+  GeoCalib f0 -> VP pitch/yaw -> fixed ISO template -> fit f + pose
+  -> compare f_mesh with dash fit f=1082.58.
+
+The camera height h is a nuisance parameter.  The main run uses h=8.876 m
+(site prior / dash fit height); the h-sensitivity loop shows how f moves when
+h changes.  f is not taken from the dash fit.
 """
 
 from __future__ import annotations
@@ -30,7 +36,37 @@ MASK = "out/timepass/gsam2_20ft/container_mask_0.npy"
 CROP = (230, 450, 430, 680)
 DIMS = {"L": 6.058, "W": 2.438, "H": 2.591}
 
-# Cawang dash fit GT (KALIBRASI-CCTV-CAWANG-REV2.md).
+# GeoCalib on the same frame (out/mesh_fit/cawang_20ft/geocalib_t247.json).
+GEOCALIB_F0 = 989.405
+GEOCALIB_PITCH = 1.979
+GEOCALIB_ROLL = -0.245
+GEOCALIB_UNC_PX = 216.294
+GEOCALIB_JSON = "out/mesh_fit/cawang_20ft/geocalib_t247.json"
+
+
+def load_geocalib(path: str = GEOCALIB_JSON) -> dict:
+    """Read the GeoCalib JSON; fall back to the recorded values."""
+    p = Path(path)
+    if p.exists():
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        return {
+            "f_px": float(raw["fx"]),
+            "pitch_deg": float(raw.get("pitch_deg_down_positive",
+                                       GEOCALIB_PITCH)),
+            "roll_deg": float(raw.get("roll_deg", GEOCALIB_ROLL)),
+            "uncertainty_px": float(raw.get("focal_uncertainty_px",
+                                            GEOCALIB_UNC_PX)),
+            "json": path,
+        }
+    return {
+        "f_px": GEOCALIB_F0,
+        "pitch_deg": GEOCALIB_PITCH,
+        "roll_deg": GEOCALIB_ROLL,
+        "uncertainty_px": GEOCALIB_UNC_PX,
+        "json": path,
+    }
+
+# Cawang dash fit reference (KALIBRASI-CCTV-CAWANG-REV2.md).
 F_DASH = 1082.58
 PITCH_DASH = 2.432
 YAW_DASH = 0.271
@@ -46,6 +82,10 @@ OLD_FIT = {
     "Y_m": -7.54,   # old code: +Y is image-right
     "iou": 0.9719,
 }
+
+
+def pct_error(value: float, reference: float) -> float:
+    return 100.0 * (value - reference) / reference
 
 
 def run_case(name: str, cam: dict, data: dict, out_root: Path,
@@ -126,22 +166,25 @@ def write_profile(rows: list[dict], out_root: Path) -> None:
     best = max(rows, key=lambda r: r["iou"])
     fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=150)
     ax.plot(fs, ious, "o-", color="#1f77b4", lw=1.6, ms=4,
-            label="IoU (fixed template)")
+            label="mesh fit IoU (fixed template)")
+    ax.axvline(GEOCALIB_F0, color="#9467bd", ls="-.", lw=1.2,
+               label=f"GeoCalib f={GEOCALIB_F0:.1f}")
     ax.axvline(F_DASH, color="#d62728", ls="--", lw=1.2,
                label=f"dash fit f={F_DASH:.1f}")
     ax.axvline(best["f_px"], color="#2ca02c", ls=":", lw=1.2,
-               label=f"best f={best['f_px']:.1f}")
+               label=f"mesh best f={best['f_px']:.1f}")
     ax.set_xlabel("focal length f (px)")
     ax.set_ylabel("silhouette IoU")
-    ax.set_title("Cawang 20 ft TEMA: fixed ISO template, VP-oriented")
+    ax.set_title("Cawang 20 ft TEMA: f from GeoCalib + VP + mesh")
     ax.grid(alpha=0.25)
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(out_root / "f_profile.png")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7.2, 3.6), dpi=150)
     ax.plot(fs, cham, "o-", color="#ff7f0e", lw=1.6, ms=4)
+    ax.axvline(GEOCALIB_F0, color="#9467bd", ls="-.", lw=1.2)
     ax.axvline(F_DASH, color="#d62728", ls="--", lw=1.2)
     ax.axvline(best["f_px"], color="#2ca02c", ls=":", lw=1.2)
     ax.set_xlabel("focal length f (px)")
@@ -153,25 +196,95 @@ def write_profile(rows: list[dict], out_root: Path) -> None:
     plt.close(fig)
 
 
+def run_h_sensitivity(data: dict, out_root: Path,
+                      h_values: list[float]) -> list[dict]:
+    rows = []
+    for h in h_values:
+        cam = vf.make_camera_from_vp(GEOCALIB_F0, VP[0], VP[1], h)
+        out, _, _ = vf.fit_case(
+            data, cam, DIMS, CROP, 256,
+            fix_delta=True, free_f=True,
+            delta_prior_deg=3.0, y_bounds=(2.0, 15.0),
+            seed=0, maxiter=80, popsize=12)
+        rows.append({
+            "h_m": round(float(h), 3),
+            "f_px": out["f_px"],
+            "e_f_vs_dash_pct": round(pct_error(out["f_px"], F_DASH), 3),
+            "iou": out["iou"],
+            "chamfer_px": out["chamfer_px"],
+            "Z0_m": out["Z0_m"],
+            "pitch_deg": out["pitch_deg"],
+            "camera_yaw_deg": out["camera_yaw_deg"],
+        })
+        print(f"  h={h:5.3f}  f={out['f_px']:8.2f}  "
+              f"IoU={out['iou']:.5f}  Z0={out['Z0_m']:.2f}")
+    return rows
+
+
+def write_h_sensitivity(rows: list[dict], out_root: Path) -> None:
+    if not rows:
+        return
+    with (out_root / "h_sensitivity.csv").open("w", newline="",
+                                               encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except Exception:
+        return
+    hs = [r["h_m"] for r in rows]
+    fs = [r["f_px"] for r in rows]
+    fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=150)
+    ax.plot(hs, fs, "o-", color="#1f77b4", lw=1.6)
+    ax.axhline(F_DASH, color="#d62728", ls="--", lw=1.2,
+               label=f"dash fit f={F_DASH:.1f}")
+    ax.axvline(H_CAM, color="#7f7f7f", ls=":", lw=1.2,
+               label=f"h={H_CAM:.3f} m")
+    ax.set_xlabel("camera height h (m)")
+    ax.set_ylabel("mesh-estimated f (px)")
+    ax.set_title("f vs camera height h (GeoCalib + VP + mesh)")
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_root / "h_sensitivity.png")
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out/mesh_fit/cawang_20ft")
     ap.add_argument("--skip-profile", action="store_true")
+    ap.add_argument("--skip-h-sens", action="store_true")
     args = ap.parse_args()
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
 
+    global GEOCALIB_F0, GEOCALIB_PITCH, GEOCALIB_ROLL, GEOCALIB_UNC_PX
+    geo_input = load_geocalib()
+    GEOCALIB_F0 = geo_input["f_px"]
+    GEOCALIB_PITCH = geo_input["pitch_deg"]
+    GEOCALIB_ROLL = geo_input["roll_deg"]
+    GEOCALIB_UNC_PX = geo_input["uncertainty_px"]
+    print(f"[geocalib] f0={GEOCALIB_F0:.3f} px  "
+          f"pitch={GEOCALIB_PITCH:.3f} deg  "
+          f"unc={GEOCALIB_UNC_PX:.1f} px")
+
     data = vf.prepare(IMAGE, MASK, CROP, 256)
 
+    geo = vf.make_camera_from_vp(GEOCALIB_F0, VP[0], VP[1], H_CAM)
     dash = vf.make_camera(F_DASH, PITCH_DASH, YAW_DASH, H_CAM)
-    vp = vf.make_camera_from_vp(F_DASH, VP[0], VP[1], H_CAM)
+    vp_dash = vf.make_camera_from_vp(F_DASH, VP[0], VP[1], H_CAM)
 
     cases = [
+        ("geocalib_fixed", geo, True, False),
+        ("geocalib_free_f", geo, True, True),
+        ("geocalib_free_f_delta", geo, False, True),
         ("dash_free", dash, False, False),
         ("dash_delta0", dash, True, False),
-        ("vp_free", vp, False, False),
-        ("vp_delta0", vp, True, False),
-        ("vp_free_f", vp, True, True),
+        ("vp_delta0", vp_dash, True, False),
     ]
     results = {}
     for name, cam, fix_delta, free_f in cases:
@@ -186,18 +299,57 @@ def main() -> None:
                               np.arange(900.0, 1301.0, 20.0))
         write_profile(profile, out_root)
 
+    h_rows = []
+    if not args.skip_h_sens:
+        print("[sensitivity] h 8.0..9.5 m")
+        h_rows = run_h_sensitivity(
+            data, out_root, [8.0, 8.5, 8.876, 9.0, 9.5])
+        write_h_sensitivity(h_rows, out_root)
+
+    f_geo = GEOCALIB_F0
+    f_mesh = results["geocalib_free_f"]["f_px"]
+    f_mesh_delta = results["geocalib_free_f_delta"]["f_px"]
+    f_comp = {
+        "f_dash": F_DASH,
+        "f_geocalib": f_geo,
+        "e_geocalib_pct": round(pct_error(f_geo, F_DASH), 3),
+        "f_mesh_delta0": f_mesh,
+        "e_mesh_delta0_pct": round(pct_error(f_mesh, F_DASH), 3),
+        "f_mesh_delta_free": f_mesh_delta,
+        "e_mesh_delta_free_pct": round(pct_error(f_mesh_delta, F_DASH), 3),
+        "iou_geocalib_fixed": results["geocalib_fixed"]["iou"],
+        "iou_mesh_delta0": results["geocalib_free_f"]["iou"],
+        "chamfer_geocalib_fixed": results["geocalib_fixed"]["chamfer_px"],
+        "chamfer_mesh_delta0": results["geocalib_free_f"]["chamfer_px"],
+        "pitch_geocalib_vp": results["geocalib_fixed"]["pitch_deg"],
+        "pitch_mesh_delta0": results["geocalib_free_f"]["pitch_deg"],
+        "yaw_geocalib_vp": results["geocalib_fixed"]["camera_yaw_deg"],
+        "yaw_mesh_delta0": results["geocalib_free_f"]["camera_yaw_deg"],
+    }
+
     summary = {
+        "goal": "find f from GeoCalib + median VP + fixed-size mesh; dash fit is reference only",
+        "geocalib_input": {
+            "f_px": GEOCALIB_F0,
+            "pitch_deg": GEOCALIB_PITCH,
+            "roll_deg": GEOCALIB_ROLL,
+            "focal_uncertainty_px": GEOCALIB_UNC_PX,
+            "json": geo_input["json"],
+            "image": IMAGE,
+        },
         "reference_dash_fit": {
             "f_px": F_DASH, "pitch_deg": PITCH_DASH,
             "yaw_deg": YAW_DASH, "h_m": H_CAM,
             "anchor_lane_width_m": 3.6,
-            "note": "Cawang dash fit; not independent ground truth",
+            "note": "Cawang dash fit; external reference, not an input f",
         },
         "median_vp": {"u": VP[0], "v": VP[1]},
         "template_m": DIMS,
         "old_free_box_fit": OLD_FIT,
+        "f_comparison": f_comp,
         "cases": results,
         "f_profile": profile,
+        "h_sensitivity": h_rows,
     }
     (out_root / "summary.json").write_text(json.dumps(summary, indent=2),
                                            encoding="utf-8")
@@ -223,10 +375,9 @@ def main() -> None:
         w.writerows(rows)
 
     print(json.dumps({
-        "cases": rows,
+        "f_comparison": f_comp,
         "f_profile_best": max(profile, key=lambda r: r["iou"]) if profile else None,
-        "f_profile_at_dash": min(profile, key=lambda r: abs(r["f_px"] - F_DASH))
-        if profile else None,
+        "h_sensitivity": h_rows,
     }, indent=2))
 
 

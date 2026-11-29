@@ -210,22 +210,23 @@ Menguji `w_lane = W_spec × L_px / V_px` dengan kendaraan nyata + lebar pabrikan
 - **Tangent hull** (Dubska/Sochor, `CCTV-ODOL/cctv/tangent_hull.py`): bacaan `body` memberi error width median **3,8%** (p90 12,1%), lebih baik dari bbox 14,8% dan mask 7,1%. Namun belum universal: 0–3° median **2,6%** (p90 10,3%, 2 mask terpotong, beberapa deadzone), 3–6° 5,5%, 6–10° 3,3%, 10–15° 6,6%; `footprint` 21,6% dan tidak layak untuk bus/truk. Metode mengasumsikan yaw kendaraan <1,5° dan kamera hampir level; SVLD pitch 6–15° dan kandidat sampai 10° di luar lisensi. Layak sebagai prefill otomatis mobil near-frontal, belum pengganti manual bus/truk/miring.
 - **L1/L2 final menunggu anotasi manual** 5 titik per kendaraan + datasheet model. Detail: `reports/svld-vehicle-ruler-2026-11-27/README.md`.
 
-### 4.2.7 Template fixed berorientasi median VP (29 Nov)
+### 4.2.7 Mencari `f` dari GeoCalib + VP + mesh (29 Nov)
 
-Uji "cetakan 3D" pada kontainer 20 ft TEMA Cawang: template ISO `6,058 × 2,438 × 2,591 m` dipaku, orientasi dari median VP `(651,48, 312,41)`, hanya `X,Y,Z0,delta` yang difit.
+Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. Target: kontainer 20 ft TEMA Cawang, template ISO `6,058 × 2,438 × 2,591 m`; `L/W/H` dipaku, `f,X,Y,Z0` difit, `delta=0` dari median VP. Dash fit hanya pembanding.
 
-| Kasus | IoU | Chamfer | Catatan |
-|---|---:|---:|---|
-| Template fixed, pose dash fit, `delta` bebas | **0,9737** | 1,56 px | |
-| Template fixed, pose dash fit, `delta=0` | 0,9731 | 1,54 px | yaw lemah teramati |
-| Template fixed, pose median VP, `delta=0` | 0,9720 | 1,59 px | VP cukup untuk orientasi |
-| Template fixed, `f` bebas + pose VP | 0,9743 | 1,51 px | `f=1111,4` (+2,66%) |
+| Sumber | `f` (px) | Error vs dash | IoU | Chamfer |
+|---|---:|---:|---:|---:|
+| GeoCalib, `f` fixed | 989,4 | **−8,61%** | 0,9573 | 2,22 px |
+| **Mesh, `f` bebas, `delta=0`** | **1111,4** | **+2,66%** | **0,9743** | **1,51 px** |
+| Mesh, `f` bebas, `delta` bebas | 1145,6 | +5,82% | 0,9748 | 1,51 px |
+| Dash fit (referensi) | 1082,58 | 0 | RMS 1,101 px (dash) | — |
 
-- **Skala dash fit konsisten:** fit lama dengan `L/W` bebas memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**); `w_est≈3,60 m`. Ini validasi skala yang lebih kuat daripada `f` dari kontainer.
-- **`f` tidak bisa diganti kontainer:** profil `f` 900–1300 px memuncak di `1120` (+3,46%), tetapi gain IoU hanya 0,003 dan kurva lebar; `f` bisa dikompensasi dengan menggeser kontainer. Dash fit (RMS 1,101 px) tetap sumber `f`; kontainer adalah cek konsistensi.
-- **Median VP konsisten:** pitch `+0,085°`, yaw `+0,337°` vs dash fit; `delta=0` hanya menurunkan IoU 0,001. Untuk penempatan mesh, VP memadai.
-- **Batas:** sisi bawah kontainer tertutup bak truk; bbox template 10 px di atas mask, `Z0` bergeser 1,67–1,79 m. Jangan pakai `Z0`/`H` dari sisi bawah. Satu frame, satu target.
-- Detail: `reports/mesh-fit-vp/README.md`.
+- **Koreksi |error| 8,61% → 2,66%** (3,2x). f GeoCalib terlalu rendah; template 20 ft yang dipaku mendorong f ke 1111,4.
+- **VP menjaga f:** kalau `delta` ikut bebas, f naik ke 1145,6 (+5,82%) sedangkan IoU hanya +0,0006. Yaw dan f saling menukar; `delta=0` dari VP adalah regularisasi penting.
+- **`h` masih prior:** `h=8,876 m` dari situs/dash; f tidak diambil dari dash. Profil IoU memuncak di `h=8,876`, jadi f=1111 bukan sekadar warisan h dash; tetapi optimumnya lebar. Untuk h 8,5–9,0 m, f = 1111–1131 px (~2%); h=8,0/9,5 membuat `Z0` mentok batas. `h` harus diukur independen untuk f yang sepenuhnya independen.
+- **Konsistensi silang:** koreksi f 989 → 1111 membawa pitch VP 2,754° → 2,452°, hanya **+0,020°** dari dash 2,432°. Yaw tetap +0,321° (kontainer hampir simetris; yaw dari VP, bukan silhouette).
+- **Dash fit tetap referensi lebih kuat:** fit lama `L/W` bebas pada f dash memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**), `w_est≈3,60 m`. Mesh f +2,66% adalah koreksi GeoCalib yang konsisten, bukan pengganti.
+- **Batas:** sisi bawah kontainer 10 px di atas mask; `H` standard 2,591 m; satu frame/target; dash fit di-anchor `w=3,60 m`. Detail: `reports/mesh-fit-vp/README.md`.
 
 ### 4.3 SVLD-3D
 

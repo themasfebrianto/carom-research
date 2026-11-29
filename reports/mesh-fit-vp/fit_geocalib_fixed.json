@@ -1,0 +1,36 @@
+{
+  "X_m": 26.016,
+  "Y_m": 8.142,
+  "Z0_m": 1.485,
+  "delta_deg": 0.0,
+  "image_yaw_deg": 0.665,
+  "f_px": 989.41,
+  "pitch_deg": 2.754,
+  "camera_yaw_deg": 0.665,
+  "h_m": 8.876,
+  "iou": 0.95732,
+  "chamfer_px": 2.22,
+  "chamfer_crop_pct": 1.042,
+  "loss": 0.042993,
+  "fix_delta": true,
+  "free_f": false,
+  "delta_prior_deg": 3.0,
+  "case": "geocalib_fixed",
+  "image": "out/timepass/t247.jpg",
+  "mask": "out/timepass/gsam2_20ft/container_mask_0.npy",
+  "crop": [
+    230,
+    450,
+    430,
+    680
+  ],
+  "template_m": {
+    "L": 6.058,
+    "W": 2.438,
+    "H": 2.591
+  },
+  "vp": [
+    651.4814,
+    312.4081
+  ]
+}

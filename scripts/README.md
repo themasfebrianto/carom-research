@@ -211,17 +211,21 @@ py scripts\cawang_container_anchor.py --out out\timepass\anchor
 
 Menggabungkan hasil 20 ft TEMA (SAM2) dan 40 ft SINKOR (GrabCut). Hasil: 20 ft **6,046 m (−0,2%)**; 40 ft GrabCut **12,45 m (+2,1% vs 40 ft)** tetapi W bias dan tipe 40/45 ft belum pasti. 20 ft memvalidasi skala 3,6 m **di Cawang**; lokasi lain tetap perlu ukur. Detail: `../reports/cawang-container-anchor/README.md`.
 
-### 16. Template fixed berorientasi median VP
+### 16. Mencari `f` dari GeoCalib + VP + mesh
 
-`scripts\mesh_fit\vp_template_fit.py` menempelkan template kotak 3D berukuran tetap; hanya `X,Y,Z0,delta` yang difit. `--vp u,v` menurunkan pitch/yaw kamera dari median VP, sehingga `--fix-delta` berarti template sejajar jalan. `scripts\mesh_fit\run_cawang_20ft.py` menjalankan kasus Cawang + profil `f` 900–1300 px.
+`scripts\mesh_fit\vp_template_fit.py` menempelkan template kotak 3D berukuran tetap. `--vp u,v` menurunkan pitch/yaw kamera dari median VP; `--free-f` membebaskan f; `--fix-delta` berarti template sejajar jalan. `scripts\mesh_fit\run_cawang_20ft.py` membaca output GeoCalib, menjalankan pipeline f, profil f, dan sensitivitas h.
 
 ```powershell
 $env:PYTHONWARNINGS = "ignore"
 & "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe" `
+  scripts\calib_compare\run_geocalib.py out\timepass\t247.jpg `
+  --weights pinhole --out out\mesh_fit\cawang_20ft\geocalib_t247.json
+
+& "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe" `
   scripts\mesh_fit\run_cawang_20ft.py --out out\mesh_fit\cawang_20ft
 ```
 
-Hasil 20 ft TEMA: template fixed + pose dash fit IoU **0,9737**, Chamfer 1,56 px; pose median VP + `delta=0` IoU **0,9720**. `f` bebas memberi 1111,4 px (+2,66%) dan profil memuncak 1120 px (+3,46%), tetapi gain IoU hanya 0,003; kontainer adalah cek konsistensi skala, bukan pengganti dash fit. Detail: `../reports/mesh-fit-vp/README.md`.
+Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan template ISO + VP + `delta=0` memberi **f=1111,4** (+2,66%). IoU naik **0,9573 → 0,9743**, Chamfer **2,22 → 1,51 px**. `delta` bebas memberi f=1145,6 (+5,82%) dengan IoU +0,0006: f dan yaw saling menukar, jadi VP `delta=0` penting. `h=8,876 m` masih prior; h 8,5–9,0 m menggeser f ke 1111–1131 px. Dash fit tetap referensi yang lebih kuat (L/W ISO −0,20%/−0,04%). Detail: `../reports/mesh-fit-vp/README.md`.
 
 ## Uji banding kalibrasi
 

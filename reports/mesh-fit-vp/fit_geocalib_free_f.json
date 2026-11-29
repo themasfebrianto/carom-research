@@ -15,7 +15,7 @@
   "fix_delta": true,
   "free_f": true,
   "delta_prior_deg": 3.0,
-  "case": "vp_free_f",
+  "case": "geocalib_free_f",
   "image": "out/timepass/t247.jpg",
   "mask": "out/timepass/gsam2_20ft/container_mask_0.npy",
   "crop": [

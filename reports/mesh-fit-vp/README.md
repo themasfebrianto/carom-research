@@ -1,22 +1,23 @@
-# VP-Oriented Fixed Template: Kontainer 20 ft Cawang vs Dash Fit
+# Mencari f dari GeoCalib + VP + Mesh Fitting: Kontainer 20 ft Cawang
 
 **Tanggal:** 29 November 2026  
 **Target:** kontainer 20 ft TEMA di Cawang, frame `t=247`  
-**Tujuan:** menempelkan template 3D berukuran tetap ke silhouette, dengan orientasi dari median VP, lalu membandingkan hasilnya dengan dash fit GT Cawang.
+**Tujuan:** menemukan `f` dari **GeoCalib + median VP + mesh fitting**, bukan mengambil `f` dari dash fit. Dash fit hanya dipakai sebagai pembanding/GT eksternal.
 
 ---
 
 ## 1. Ringkasan
 
-1. **Template ISO 20 ft fixed berhasil menempel** ke kontainer TEMA: IoU **0,9737**, Chamfer **1,56 px** dengan pose dash fit; IoU **0,9720**, Chamfer **1,59 px** dengan pose median VP dan `delta=0`.
-2. **Dash fit Cawang konsisten dengan kontainer.** Fit lama yang membebaskan `L/W` memberi **6,046 m** vs ISO **6,058 m** (**-0,20%**) dan **2,437 m** vs **2,438 m** (**-0,04%**). Ini validasi skala yang lebih kuat daripada angka `f` dari kontainer.
-3. **Median VP cukup untuk orientasi.** Memaku `delta=0` (sumbu memanjang kontainer sejajar jalan) hanya menurunkan IoU **0,0006** dibanding `delta` bebas. VP tidak perlu diganti dengan pencarian yaw.
-4. **Kontainer tidak bisa menggantikan dash fit untuk `f`.** Dengan template fixed dan pose VP, `f` bebas memberi **1111,4 px** (**+2,66%** vs dash `1082,58`); profil `f` memuncak di **1120 px** (**+3,46%**) tetapi gain IoU hanya **0,003** dan kurvanya lebar. Dash fit tidak terbantahkan; kontainer hanya memberi batas konsistensi.
-5. **Sisi bawah adalah bagian terlemah.** Bbox template berhenti **~10 px** di atas bbox mask (6% tinggi kontainer). Ini terjadi juga pada fit lama, jadi bukan efek metode baru; kontainer bagian bawah tertutup bak truk dan bibir kontainer. `Z0` jangan diperlakukan sebagai hasil ukur.
+1. **GeoCalib pada frame ini memberi `f=989,4 px`**, yaitu **-8,61%** terhadap dash fit `1082,58`. Uncertainty GeoCalib `216,3 px` (21,9%).
+2. **Mesh fitting mengoreksi f ke `1111,4 px`** (+2,66% vs dash). Template ISO 20 ft dipaku; `f`, `X`, `Y`, `Z0` yang difit; median VP mengunci yaw (`delta=0`). IoU naik **0,9573 -> 0,9743**; Chamfer turun **2,22 -> 1,51 px**.
+3. **Kesalahan |f| turun dari 8,61% ke 2,66%** (3,2x). Ini menunjukkan mesh dari benda berukuran known bisa dipakai sebagai target f, bukan hanya untuk menempelkan siluet.
+4. **VP bukan sekadar orientasi; ia menjaga f tetap teridentifikasi.** Kalau `delta` ikut bebas, `f` naik ke **1145,6 px** (+5,82%), sedangkan IoU hanya naik 0,0006. Yaw dan f saling menukar; memaku `delta=0` dari VP mencegah trade-off ini.
+5. **`f` masih bergantung pada `h`, tetapi mesh sendiri memilih `h~8,9`.** `h=8,876 m` adalah prior situs/tinggi dash; `f` tidak diambil dari dash. Profil h menunjukkan IoU memuncak di `h=8,876` (0,97427), jadi f=1111 bukan sekadar warisan h dash. Namun optimum h lebar: untuk h 8,5-9,0 m, f = 1111-1131 px (~2%). `h` tetap harus diukur independen untuk f yang sepenuhnya independen.
+6. **Dash fit tetap referensi yang lebih kuat.** Fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**). Mesh f +2,66% berada di basin f yang lebar; ini koreksi dari GeoCalib, belum pengganti dash fit.
 
 ---
 
-## 2. Data dan target
+## 2. Input dan target
 
 | Item | Nilai |
 |---|---|
@@ -25,11 +26,13 @@
 | Crop | `[230, 450, 430, 680]` |
 | Target | Kontainer 20 ft TEMA |
 | Dimensi ISO | `L=6,058 m`, `W=2,438 m`, `H=2,591 m` (standard, bukan high cube) |
-| Kamera dash fit | `f=1082,58 px`, pitch `2,432 deg`, yaw `0,271 deg`, `h=8,876 m`, `w=3,60 m`, RMS `1,101 px` |
+| **GeoCalib f0** | **989,405 px** |
+| GeoCalib pitch/roll | 1,979 deg / -0,245 deg |
+| GeoCalib uncertainty | 216,294 px (21,9%) |
 | Median VP | `(651,4814, 312,4081)` |
-| Pose VP pada `f` dash | pitch `2,517 deg`, yaw `0,608 deg` |
+| **Dash fit (referensi)** | `f=1082,58 px`, pitch `2,432 deg`, yaw `0,271 deg`, `h=8,876 m`, RMS `1,101 px` |
 
-**Kenapa kontainer, bukan mobil penumpang?** Di frame Cawang ada banyak mobil, tetapi tidak ada model/year yang bisa dipastikan. Kontainer 20 ft adalah satu-satunya objek di Cawang yang punya dimensi standar dan mask container-only yang sudah diverifikasi (6,046 vs 6,058 m, -0,2%). Mobil well-known akan diuji terpisah di BELMERA/Fortuner dengan template parametrik.
+**Kenapa kontainer, bukan mobil penumpang?** Di frame Cawang ada banyak mobil, tetapi tidak ada model/year yang bisa dipastikan. Kontainer 20 ft adalah satu-satunya objek di Cawang yang punya dimensi standar dan mask container-only yang sudah diverifikasi (6,046 vs 6,058 m, -0,2%). Untuk mencari `f` dari mesh, benda target **harus** punya ukuran metrik yang diketahui; kontainer memenuhi syarat itu.
 
 Mask YOLO26-seg tidak dipakai di sini: pada uji Cawang sebelumnya, YOLO26-seg tetap memberi **whole-truck**, bukan container-only, dan untuk panjang whole-truck justru lebih buruk (17,50 m vs 14,04 m). Untuk target kontainer, mask SAM2 container-only adalah input yang benar. YOLO26-seg relevan untuk tahap mobil.
 
@@ -37,149 +40,170 @@ Mask YOLO26-seg tidak dipakai di sini: pada uji Cawang sebelumnya, YOLO26-seg te
 
 ## 3. Metode
 
-Template adalah kotak 3D dengan dimensi ISO yang **tidak ikut dioptimasi**. Yang dioptimasi hanya pose:
+### 3.1 Pipeline
 
 ```text
-X, Y, Z0, delta
+GeoCalib f0
+    -> median VP: pitch/yaw dihitung pada f
+    -> template ISO 20 ft (L/W/H fixed)
+    -> fit f, X, Y, Z0 (delta=0 dari VP)
+    -> f_mesh
+    -> bandingkan dengan dash fit (referensi)
 ```
 
-- `X, Y`: posisi 3D kontainer di jalan.
-- `Z0`: tinggi alas kontainer di atas jalan (truk).
-- `delta`: yaw kontainer relatif terhadap arah jalan; `delta=0` berarti sejajar jalan.
+Yang **tidak** dilakukan: `f` tidak diambil dari dash fit; `L/W/H` tidak ikut dioptimasi. GeoCalib `f0` adalah input/initialization, bukan prior keras: `f` akhir ditentukan oleh mesh. Profil f menunjukkan arah koreksinya dari f0 ke puncak.
 
-Orientasi kamera dari VP:
+### 3.2 Orientasi dari VP
 
 ```text
 psi   = atan((u_vp - cx) / f)
 theta = atan((cy - v_p) / f)
 ```
 
-Proyeksi memakai model pinhole dengan pitch, yaw, tinggi kamera, dan principal point `(640, 360)`. Kotak diproyeksikan ke 8 sudut, lalu diisi dengan convex hull.
+`psi` dan `theta` dihitung ulang setiap kali `f` berubah, sehingga VP tetap di posisi yang sama. `delta=0` berarti sumbu memanjang kontainer sejajar jalan; `delta` bebas adalah kontrol untuk melihat trade-off f-yaw.
 
-Objektif:
+### 3.3 Fit
 
-```text
-loss = (1 - IoU) + 0,03 * Chamfer / normalisasi
-```
+- Template kotak 3D ISO; proyeksi 8 sudut; rasterisasi convex hull.
+- Objektif: `(1 - IoU) + 0,03 * Chamfer / normalisasi`.
+- Optimasi: `differential_evolution` + polish.
+- `h` dipaku `8,876 m` pada run utama; sensitivitas `h` dijalankan terpisah.
+- `X,Y` adalah posisi kontainer; `Z0` tinggi alas kontainer di atas jalan.
 
-Chamfer dihitung dua arah: kontur template ke mask, dan kontur mask ke template. Optimasi memakai `differential_evolution`, dilanjutkan polish. Tidak ada `L/W/H` yang bebas.
+Kasus:
 
-Kasus yang dijalankan:
-
-| Kasus | Kamera | `delta` | `f` |
+| Kasus | Input f | `delta` | Fungsi |
 |---|---|---|---|
-| `dash_free` | dash fit | bebas (+/-3 deg) | fixed 1082,58 |
-| `dash_delta0` | dash fit | 0 | fixed 1082,58 |
-| `vp_free` | median VP | bebas (+/-3 deg) | fixed 1082,58 |
-| `vp_delta0` | median VP | 0 | fixed 1082,58 |
-| `vp_free_f` | median VP | 0 | bebas 800-1400 |
-
-Catatan tanda: di model ini `+Y` adalah kiri citra. Fit lama memakai `+Y` kanan, sehingga `Y` lama `-7,54` setara `+7,54` di sini. `image_yaw_deg` adalah sudut sumbu-X objek terhadap sumbu optik kamera (`psi - delta`), bukan heading dunia.
+| `geocalib_fixed` | 989,4 (GeoCalib) | 0 | titik awal, tanpa koreksi mesh |
+| `geocalib_free_f` | bebas 800-1400 | 0 | pipeline utama: f dari mesh |
+| `geocalib_free_f_delta` | bebas 800-1400 | bebas (+/-3 deg) | kontrol trade-off f-yaw |
+| `dash_free` | 1082,58 (dash) | bebas | sanity/consistency |
+| `dash_delta0` | 1082,58 (dash) | 0 | sanity/consistency |
+| `vp_delta0` | 1082,58 (dash) | 0 | sanity VP |
 
 ---
 
 ## 4. Hasil
 
-### 4.1 Tabel kasus
+### 4.1 Pipeline utama
 
 | Kasus | f (px) | pitch | cam yaw | delta | image yaw | X (m) | Y (m) | Z0 (m) | IoU | Chamfer (px) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `dash_free` | 1082,58 | 2,432 deg | 0,271 deg | +0,157 deg | 0,114 deg | 27,439 | 7,669 | 1,785 | **0,97366** | 1,556 |
-| `dash_delta0` | 1082,58 | 2,432 deg | 0,271 deg | 0 | 0,271 deg | 27,511 | 7,688 | 1,763 | 0,97310 | **1,543** |
-| `vp_free` | 1082,58 | 2,517 deg | 0,608 deg | +0,112 deg | 0,496 deg | 27,609 | 7,897 | 1,680 | 0,97266 | 1,553 |
+| `geocalib_fixed` | 989,40 | 2,754 deg | 0,665 deg | 0 | 0,665 deg | 26,016 | 8,142 | 1,485 | 0,95732 | 2,220 |
+| **`geocalib_free_f`** | **1111,37** | 2,452 deg | 0,592 deg | 0 | 0,592 deg | 28,103 | 7,829 | 1,730 | **0,97427** | **1,505** |
+| `geocalib_free_f_delta` | 1145,61 | 2,379 deg | 0,574 deg | -0,283 deg | 0,857 deg | 28,699 | 7,764 | 1,782 | **0,97484** | 1,512 |
+| `dash_free` | 1082,58 | 2,432 deg | 0,271 deg | +0,157 deg | 0,114 deg | 27,439 | 7,669 | 1,785 | 0,97366 | 1,556 |
+| `dash_delta0` | 1082,58 | 2,432 deg | 0,271 deg | 0 | 0,271 deg | 27,511 | 7,688 | 1,763 | 0,97310 | 1,543 |
 | `vp_delta0` | 1082,58 | 2,517 deg | 0,608 deg | 0 | 0,608 deg | 27,637 | 7,900 | 1,671 | 0,97202 | 1,590 |
-| `vp_free_f` | **1111,37** | 2,452 deg | 0,592 deg | 0 | 0,592 deg | 28,103 | 7,829 | 1,730 | **0,97427** | **1,505** |
-| Fit lama (free L/W) | 1082,6 | 2,432 deg | 0 (model lama) | yaw -0,01 deg | - | 27,470 | -7,540* | 1,772 | 0,9719 | - |
 
-\* Tanda `Y` mengikuti model lama (`+Y` kanan); setara `+7,54` di model baru.
+![GeoCalib f fixed](overlays/geocalib_fixed.jpg)
 
-Catatan perbandingan: angka IoU fit lama **0,9719** berasal dari skrip lama dengan mask mentah. Reproyeksi parameter lama memakai model baru memberi **0,9681**; selisih ~0,004 adalah preprocessing (mask dibersihkan, komponen terbesar), bukan bukti metode baru lebih baik. Yang dipakai untuk validasi skala adalah `L/W`, bukan selisih IoU. RMS dash **1,101 px** adalah residual marka dash; Chamfer kontainer **1,56 px** adalah residual kontur objek. Keduanya bukan metrik yang sama, hanya menunjukkan orde residual ~1-1,6 px.
+![GeoCalib + VP + mesh, f free](overlays/geocalib_free_f.jpg)
 
-**Bacaan:**
+**Bacaan visual:** pada `f=989,4`, template terlalu kecil dan masuk ke dalam kontainer (IoU 0,957). Setelah `f` dibebaskan, template pas di kontainer (IoU 0,974). Ini adalah bukti langsung bahwa f GeoCalib terlalu rendah dan mesh fitting mengoreksinya.
 
-- Template fixed dengan pose dash fit memberi IoU **0,9737** dan Chamfer **1,56 px**.
-- Memaku `delta=0` hanya menurunkan IoU **0,0006** (dash) dan **0,0006** (VP). Untuk kontainer yang hampir lurus, yaw memang lemah teramati; VP sudah cukup.
-- Pose VP memberi IoU **0,001** lebih rendah dari pose dash. Perbedaan ini setara noise mask/preprocessing, bukan bukti VP lebih buruk.
-- `vp_free_f` menaikkan IoU ke **0,9743** dengan `f=1111,37`, tetapi gain terhadap `vp_delta0` (f dash) hanya **0,0023**.
+### 4.2 Perbandingan f
 
-![Overlay dash fit](overlays/dash_free.jpg)
+| Sumber f | f (px) | Error vs dash | IoU | Catatan |
+|---|---:|---:|---:|---|
+| GeoCalib | 989,40 | **-8,61%** | 0,95732 | input |
+| **Mesh, delta=0** | **1111,37** | **+2,66%** | **0,97427** | pipeline utama |
+| Mesh, delta bebas | 1145,61 | +5,82% | 0,97484 | f-yaw trade |
+| Profil f (grid) | 1120,00 | +3,46% | 0,97419 | puncak grid |
+| Dash fit | 1082,58 | 0 | RMS 1,101 px (dash) | referensi |
 
-![Overlay median VP, delta=0](overlays/vp_delta0.jpg)
+- Koreksi |error|: **8,61% -> 2,66%**, sekitar **3,2x**.
+- `f` mesh = 1111,4 masih di dalam uncertainty GeoCalib `+/-216 px` (989 +/- 216 = 773-1205), tetapi jauh lebih sempit.
+- `f` mesh +2,66% **bukan** klaim presisi 2,66%; ia adalah titik operasi dari kurva IoU yang lebar + prior VP + `h`.
 
-Zoom kontainer:
+### 4.3 Profil f
 
-![Zoom dash fit](overlays/dash_free_zoom.png)
+Profil dihitung dengan pose VP konsisten: setiap `f` menghitung ulang pitch/yaw dari VP; `delta=0`; hanya `X,Y,Z0` yang difit.
 
----
+| f (px) | IoU | Chamfer (px) | Z0 (m) |
+|---:|---:|---:|---:|
+| 900 | 0,93795 | 3,164 | 1,300 |
+| 980 | 0,95497 | 2,454 | 1,492 |
+| 989,4 (GeoCalib) | ~0,9573 | ~2,22 | ~1,49 |
+| 1000 | 0,96018 | 2,196 | 1,522 |
+| 1040 | 0,96631 | 1,825 | 1,567 |
+| 1080 | 0,97100 | 1,726 | 1,721 |
+| 1082,58 (dash) | ~0,9713 | ~1,71 | ~1,72 |
+| 1100 | 0,97324 | 1,578 | 1,730 |
+| **1120 (best)** | **0,97419** | **1,533** | **1,746** |
+| 1160 | 0,97272 | 1,508 | 1,793 |
+| 1200 | 0,97084 | 1,710 | 1,853 |
+| 1300 | 0,96054 | 2,122 | 1,984 |
 
-## 5. Profil `f`
-
-Profil dihitung dengan pose VP konsisten: untuk setiap `f`, `pitch` dan `yaw` dihitung ulang dari VP yang sama; `delta=0`; hanya `X,Y,Z0` yang difit.
-
-| f (px) | IoU | Chamfer (px) | X (m) | Z0 (m) |
-|---:|---:|---:|---:|---:|
-| 900 | 0,93795 | 3,164 | 24,365 | 1,300 |
-| 1000 | 0,96018 | 2,196 | 26,170 | 1,520 |
-| 1080 | 0,97100 | 1,726 | 27,395 | 1,721 |
-| **1082,58 (dash)** | **~0,9713** | **~1,71** | ~27,45 | ~1,72 |
-| 1100 | 0,97324 | 1,578 | 27,840 | 1,730 |
-| **1120 (best)** | **0,97419** | **1,533** | **28,220** | **1,746** |
-| 1200 | 0,97084 | 1,710 | 29,640 | 1,850 |
-| 1300 | 0,96054 | 2,122 | 31,420 | 1,980 |
+Catatan optimizer: baris profil memakai `maxiter=40` dan warm start; kasus penuh `vp_delta0` pada f=1082,58 memberi IoU **0,97202** dan Chamfer **1,590 px**. Selisih ~0,0007 IoU / ~0,1 px Chamfer adalah noise optimizer, bukan perbedaan model.
 
 ![Profil f](f_profile.png)
 
 ![Profil Chamfer](f_profile_chamfer.png)
 
-Catatan optimizer: baris `f=1082,58` adalah interpolasi profil (grid 20 px, `maxiter=40`, warm start). Kasus penuh `vp_delta0` pada `f=1082,58` (`maxiter=80`) memberi IoU **0,97202**; selisih ~0,0007 adalah noise optimizer, bukan perbedaan model. Fit `f` bebas penuh (`vp_free_f`) memberi **1111,4 px**, sedangkan profil grid memberi **1120 px**; selisih 0,8% menunjukkan dasar kurva lebar, bukan penentuan `f` yang presisi.
+**Bacaan:** kurva naik dari f=900, mendatar di 1100-1160, lalu turun. GeoCalib f=989 ada di lereng naik; dash f=1082 dekat puncak; mesh f=1111 di puncak. Selisih IoU 989 -> 1111 adalah **0,017**, jauh lebih besar dari noise ~0,002. Jadi koreksi f GeoCalib didukung data silhouette, bukan sekadar optimizer.
 
-**Bacaan:** kurva punya dasar lebar di sekitar **1100-1160 px**. Dash fit `1082,58` berada di lereng naik, **3,46%** di bawah puncak `1120`. Gain IoU dari 1080 ke 1120 hanya **0,0032**; Chamfer turun dari 1,73 ke 1,53 px. Ini bukan pengukuran `f` yang independen: mengubah `f` bisa dikompensasi dengan menggeser kontainer lebih jauh (`X` 27,4 -> 28,2 m) dan menaikkan `Z0` (1,72 -> 1,75 m). Kontainer saja tidak bisa memaku `f` pada level 1%.
+Tapi dasar kurva lebar: 1082 (dash) dan 1120 (mesh) hanya berbeda IoU **~0,002-0,003**. Kontainer saja tidak bisa memilih salah satu pada presisi <1%; VP dan `h` menentukan titik operasinya.
 
----
+### 4.4 Sensitivitas h
 
-## 6. Perbandingan dengan dash fit GT
+`h` adalah tinggi kamera; ia tidak diberikan GeoCalib. Run utama memakai `h=8,876 m` (prior situs/tinggi dash). Untuk melihat ketergantungan f pada h, `f` dibiarkan bebas pada beberapa h:
 
-| Parameter | Dash fit GT | Template fixed, pose dash | Template fixed, pose VP | Selisih VP-dash |
-|---|---:|---:|---:|---:|
-| `f` | 1082,58 px | 1082,58 (input) | 1082,58 (input) | 0 |
-| pitch | 2,432 deg | 2,432 deg | 2,517 deg | +0,085 deg |
-| yaw | 0,271 deg | 0,271 deg | 0,608 deg | +0,337 deg |
-| `h` | 8,876 m | 8,876 (input) | 8,876 (input) | 0 |
-| residual | RMS 1,101 px (dash) | Chamfer 1,556 px | Chamfer 1,590 px | +0,034 px |
-| `L` | 6,058 m (ISO) | 6,058 (fixed) | 6,058 (fixed) | 0 |
-| `W` | 2,438 m (ISO) | 2,438 (fixed) | 2,438 (fixed) | 0 |
+| h (m) | f (px) | Error vs dash | IoU | Z0 (m) |
+|---:|---:|---:|---:|---:|
+| 8,0 | 1208,50 | +11,63% | 0,97077 | 1,000 (batas bawah) |
+| 8,5 | 1122,68 | +3,70% | 0,97344 | 1,409 |
+| **8,876** | **1111,37** | **+2,66%** | **0,97427** | **1,730** |
+| 9,0 | 1131,43 | +4,51% | 0,97405 | 1,883 |
+| 9,5 | 1041,31 | -3,81% | 0,96631 | 2,192 (batas atas) |
 
-Baris residual membandingkan dua metrik berbeda: RMS dash (marka) dan Chamfer kontur (kontainer). Keduanya hanya menunjukkan orde residual ~1-1,6 px, bukan kesamaan definisi.
+![Sensitivitas h](h_sensitivity.png)
 
-**Validasi skala dari fit lama (free `L/W` pada `f` dash):**
-
-| Dimensi | Fit lama | ISO | Galat |
-|---|---:|---:|---:|
-| `L` | 6,046 m | 6,058 m | **-0,20%** |
-| `W` | 2,437 m | 2,438 m | **-0,04%** |
-
-Secara linear, ini memberi `w_est = 3,60 * 6,058/6,046 = 3,607 m` (panjang) dan `3,60 * 2,438/2,437 = 3,602 m` (lebar), median **~3,60 m**. Jadi kontainer 20 ft mendukung anchor `w=3,60 m` di Cawang pada level **~0,2%**; angka ini konsisten dengan laporan `cawang-container-anchor`.
-
-**Apakah `f` dari kontainer bertentangan dengan dash fit?** Tidak pada level yang bisa dipertanggungjawabkan. `f` bebas memberi **+2,66%**; profil memberi puncak **+3,46%**, tetapi gain IoU **0,003** dan kurva lebar. Sebaliknya, fit `L/W` pada `f` dash cocok dengan ISO sampai **0,2%**. Untuk `f`, dash fit (18 residual, RMS 1,101 px) tetap lebih kuat; kontainer adalah **cek konsistensi skala**, bukan pengganti dash fit.
-
-**Apakah median VP konsisten?** Ya. VP memberi pitch **+0,085 deg** dan yaw **+0,337 deg** terhadap dash fit. Dengan `delta=0`, template masih memberi IoU **0,9720**; perbedaan **0,001** dari pose dash. Untuk penempatan mesh, VP memadai; untuk `f`, VP tetap bergantung pada `f` (VP + f GT 95/100 vs VP + f GeoCalib 47/100).
+**Bacaan:** IoU memuncak di `h=8,876` (0,97427); h=8,5 dan 9,0 hanya 0,0008 dan 0,0002 di bawahnya. Jadi **mesh sendiri memilih h~8,9**, bukan sekadar menerima h dash. f di puncak = 1111; rentang h 8,5-9,0 memberi f 1111-1131 px (~2%). Pada `h=8,0/9,5`, `Z0` mentok batas sehingga hasil tidak reliabel. Optimum h lebar; untuk `f` yang sepenuhnya independen, `h` harus diukur independen (survei tinggi kamera, RTK, atau anchor bidang jalan). `h=8,876` di run utama adalah **nuisance prior**, bukan `f` dari dash.
 
 ---
 
-## 7. Diagnostik dan batas
+## 5. Perbandingan dengan dash fit GT
 
-1. **Sisi bawah tidak terkontrol.** Bbox template `y=473,0-624,8`; bbox mask `y=473-635`. Template berhenti **10,2 px** (~6% tinggi kontainer) di atas mask. Fit lama juga berhenti di `y~625,3`, jadi ini bukan efek metode baru. Batas bawah kontainer berimpit dengan bak truk/bibir; mask SAM2 dan box sama-sama ambigu di sana, dan tidak ada tekstur kontainer yang jelas di bawahnya. `Z0` bergeser 1,67-1,79 m antar pose; jangan pakai `Z0` atau `H` dari sisi bawah sebagai hasil ukur.
-2. **Sisi kiri/atas cocok.** Bbox `x`: template 254,6-417,9 vs mask 252-418 (selisih 2,6 px di kiri, 0,1 px di kanan). Top 473,0 vs 473 (0 px). IoU tinggi didorong oleh atas dan samping.
-3. **Yaw lemah teramati.** `delta` bebas hanya menaikkan IoU 0,0006. Ini alasan median VP berguna: ia memberi orientasi tanpa harus mempercayai yaw dari silhouette yang hampir simetris.
-4. **Perbedaan IoU <0,002 bukan signifikan.** Mask SAM2, resize 256, dan pembersihan komponen terbesar memberi variasi pada level ini. Jangan klaim VP lebih baik dari dash hanya dari 0,001 IoU.
-5. **`f` profile bukan pengukuran.** Skala-kedalaman: kontainer bisa digeser lebih jauh saat `f` naik. Profil hanya menunjukkan batas konsistensi; dash fit tetap sumber `f`.
-6. **Dash fit bukan GT independen.** Dash fit di-anchor ke `w=3,60 m`; kontainer memvalidasi anchor itu, bukan menggantikannya.
-7. **Satu target, satu frame.** Belum ada klaim populasi. Diperlukan 3-5 kontainer 20 ft lain dan multi-frame.
-8. **`H` dipaku 2,591 m.** Semua hasil kondisional pada kontainer standard, bukan high cube 2,896 m. Tipe harus diidentifikasi dari kode/bentuk kontainer, bukan dari fit; `H` yang salah akan menggeser `L/W` dan profil `f`.
+| Parameter | GeoCalib + VP, f0 fixed | Mesh, f free (delta=0) | Dash fit | Catatan |
+|---|---:|---:|---:|---|
+| `f` | 989,40 | **1111,37** | 1082,58 | mesh +2,66% |
+| Error `f` | -8,61% | **+2,66%** | 0 | 3,2x lebih baik |
+| pitch | 2,754 deg | **2,452 deg** | 2,432 deg | +0,020 deg setelah koreksi |
+| yaw | 0,665 deg | 0,592 deg | 0,271 deg | sisa +0,321 deg |
+| IoU | 0,95732 | **0,97427** | 0,97366 (dash pose) | |
+| Chamfer | 2,220 px | **1,505 px** | 1,556 px (dash pose) | |
 
-Perbandingan box lama (kiri) dan template fixed baru (kanan):
+**Temuan penting:** koreksi f dari 989 ke 1111 juga membawa **pitch VP** dari 2,754 deg ke 2,452 deg, hanya **+0,020 deg** dari dash fit 2,432 deg. Artinya f yang membuat kontainer pas juga membuat pitch VP hampir sama dengan dash fit. Ini konsistensi silang yang kuat: mesh tidak sekadar menggeser f untuk mengecilkan IoU.
 
-![Perbandingan box lama dan baru](overlays/compare_old_new.png)
+**Yaw tidak ikut membaik:** yaw VP tetap +0,321 deg dari dash. Kontainer hampir simetris, jadi yaw lemah teramati; VP memberi yaw, bukan silhouette. Ini alasan `delta=0` dipakai. Kalau `delta` bebas, f naik ke 1145,6 (+5,82%) dan image yaw menjadi 0,857 deg (makin jauh dari dash) dengan IoU hanya +0,0006. Trade-off f-yaw ini nyata.
+
+**Validasi skala dash yang lebih kuat:** fit lama dengan `L/W` bebas pada `f` dash memberi `L=6,046` vs ISO `6,058` (**-0,20%**) dan `W=2,437` vs `2,438` (**-0,04%**), `w_est ~3,60 m`. Jadi dash fit tetap referensi f yang lebih kuat; mesh f +2,66% adalah koreksi dari GeoCalib yang konsisten, bukan pengganti.
+
+---
+
+## 6. Implikasi untuk ide awal (Avanza)
+
+- Mesh bisa mencari `f` **hanya jika ukuran metrik objek diketahui**. Untuk Avanza: datasheet L/W/H + wheelbase/roof + VP + silhouette -> f. Untuk mobil yang tidak dikenal model/year-nya, tidak ada skala metrik; mesh tidak bisa menentukan f.
+- Kontainer 20 ft adalah target paling bersih: dimensi ISO, tinggi standard, dan mask container-only. Avanza membutuhkan model/year yang tepat; generasi salah 5-10 cm langsung menggeser f.
+- Untuk mobil, `H`/`W` harus didefinisikan sama dengan datasheet (tanpa spion, tanpa roof rail) dan kontak ban harus terlihat. Sisi bawah adalah titik lemah yang sama seperti kontainer.
+- Pipeline ini menjawab tujuan session: **f dari GeoCalib + VP + mesh**, dengan dash fit sebagai pembanding. Hasilnya: f GeoCalib -8,6%; mesh +2,66%; dash 0. Untuk menjadi pengganti dash, `h` harus independen dan f harus stabil multi-frame.
+
+---
+
+## 7. Batas
+
+1. **`h` masih prior, tetapi mesh memilih h~8,9.** Profil IoU memuncak di h=8,876, jadi f=1111 bukan hanya efek h dash; tetapi optimumnya lebar (h 8,5-9,0 -> f 1111-1131, ~2%). Tanpa h independen, f belum sepenuhnya independen dari dash fit.
+2. **`H` kontainer dipaku 2,591 m.** High cube 2,896 m akan menggeser f. Fit lama `L/W` yang cocok ISO 0,2% mendukung tinggi standard, tetapi tipe kontainer tetap harus dipastikan dari kode/bentuk.
+3. **Sisi bawah lemah.** Bbox template berhenti ~10 px di atas mask; `Z0` bergeser 1,0-2,2 m pada sensitivitas h. Jangan pakai `Z0`/`H` dari sisi bawah.
+
+   Perbandingan box lama (kiri) dan template fixed baru (kanan):
+
+   ![Perbandingan box lama dan baru](overlays/compare_old_new.png)
+4. **f-yaw trade.** `delta` bebas menaikkan f +5,82% dengan IoU +0,0006. VP `delta=0` adalah regularisasi yang penting, bukan sekadar kosmetik.
+5. **Kurva f lebar.** Perbedaan IoU 1082 vs 1120 hanya ~0,002-0,003; f mesh bukan pengukuran presisi. Angka +2,66% adalah titik operasi, bukan error bar formal.
+6. **Satu frame, satu target.** Mask SAM2; dash fit bukan GT independen (di-anchor `w=3,60 m`). Diperlukan multi-frame dan 3-5 kontainer lain.
+7. **GeoCalib uncertainty besar.** 216 px (21,9%); f0 989 +/- 216. Mesh mempersempit, tetapi tidak menghapus ketergantungan pada model/mask.
 
 ---
 
@@ -187,17 +211,19 @@ Perbandingan box lama (kiri) dan template fixed baru (kanan):
 
 | Berkas | Isi |
 |---|---|
-| `cases.csv` | Ringkasan 5 kasus |
-| `f_profile.csv` | Profil `f` 900-1300 px |
-| `f_profile.png`, `f_profile_chamfer.png` | Plot IoU dan Chamfer vs `f` |
-| `summary.json` | Semua parameter, referensi dash fit, profil |
-| `fit_dash_free.json` | Detail kasus dash fit, `delta` bebas |
-| `fit_vp_delta0.json` | Detail kasus VP, `delta=0` |
-| `fit_vp_free_f.json` | Detail kasus `f` bebas |
-| `overlays/` | Overlay 5 kasus, zoom, perbandingan box lama/baru |
-| `template_dash_free.obj`, `template_vp_delta0.obj` | Box template pada pose hasil fit (X maju, Y lateral, Z atas) |
-| `../../scripts/mesh_fit/vp_template_fit.py` | Fitter template fixed + VP |
-| `../../scripts/mesh_fit/run_cawang_20ft.py` | Orkestrasi kasus + profil `f` |
+| `geocalib_t247.json` | Output GeoCalib pada frame yang sama (f0=989,405) |
+| `cases.csv` | 6 kasus pipeline + sanity |
+| `summary.json` | Semua parameter, f comparison, profil, sensitivitas h |
+| `f_profile.csv`, `f_profile.png`, `f_profile_chamfer.png` | Profil f 900-1300 px dengan garis GeoCalib/dash/mesh |
+| `h_sensitivity.csv`, `h_sensitivity.png` | f vs h 8,0-9,5 m |
+| `fit_geocalib_fixed.json` | f0 fixed |
+| `fit_geocalib_free_f.json` | f bebas, delta=0 |
+| `fit_geocalib_free_f_delta.json` | f bebas, delta bebas |
+| `fit_dash_free.json`, `fit_vp_delta0.json` | Sanity dash/VP |
+| `overlays/` | Overlay GeoCalib fixed/free/delta, dash, VP, perbandingan box lama/baru |
+| `template_geocalib_free_f.obj` | Box template pada pose f mesh |
+| `../../scripts/mesh_fit/vp_template_fit.py` | Fitter template fixed + VP + f bebas |
+| `../../scripts/mesh_fit/run_cawang_20ft.py` | Pipeline GeoCalib + VP + mesh, profil, sensitivitas h |
 
 Reproduksi:
 
@@ -205,25 +231,31 @@ Reproduksi:
 $py = "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe"
 $env:PYTHONWARNINGS = "ignore"
 
-& $py scripts\mesh_fit\run_cawang_20ft.py --out out/mesh_fit/cawang_20ft
+# 1. GeoCalib pada frame target
+& $py scripts\calib_compare\run_geocalib.py out\timepass\t247.jpg `
+  --weights pinhole --out out\mesh_fit\cawang_20ft\geocalib_t247.json
 
-# Satu kasus, mis. pose median VP dengan delta=0:
+# 2. Pipeline: GeoCalib f0 + VP + mesh, f bebas, profil f, sensitivitas h
+& $py scripts\mesh_fit\run_cawang_20ft.py --out out\mesh_fit\cawang_20ft
+
+# 3. Satu kasus: f bebas, delta=0
 & $py scripts\mesh_fit\vp_template_fit.py `
   --image out\timepass\t247.jpg `
   --mask out\timepass\gsam2_20ft\container_mask_0.npy `
   --crop 230,450,430,680 `
   --L 6.058 --W 2.438 --H 2.591 `
-  --f 1082.58 --h 8.876 --vp 651.4814,312.4081 `
-  --y-bounds 2,15 --fix-delta `
-  --out out\mesh_fit\cawang_20ft\vp_delta0 `
-  --title "20ft ISO template - median VP pose, delta=0"
+  --f 989.405 --h 8.876 --vp 651.4814,312.4081 `
+  --y-bounds 2,15 --fix-delta --free-f `
+  --out out\mesh_fit\cawang_20ft\geocalib_free_f `
+  --title "GeoCalib + VP + mesh, f free"
 ```
 
 ---
 
 ## 9. Langkah berikutnya
 
-1. **Template mobil:** Fortuner 2016-2020 di BELMERA (`t=30`) dengan template parametrik body+cabin+roda, mask YOLO26-seg + refinement tepi, dan VP/dash yaw. Ini menguji kasus non-box dan bentuk mesh yang sebenarnya.
-2. **Per-edge metric:** tambah residual per sisi (atas/bawah/kiri/kanan) supaya sisi bawah yang 10 px tidak tenggelam di Chamfer rata-rata.
-3. **Multi-frame:** `t=246-249` untuk melihat stabilitas `X,Y,Z0,delta` dan IoU; jangan hanya satu frame.
-4. **Kontainer 20 ft lain:** 3-5 instance untuk menguji generalisasi anchor 20 ft, sesuai prioritas di `CATATAN-RISET-LENGKAP.md`.
+1. **Ukur `h` independen** (survei tinggi kamera/RTK) atau anchor bidang jalan dari kontak ban truk. Ini menghapus dependensi terakhir pada dash fit.
+2. **Multi-frame `t=246-249`** dan 3-5 kontainer 20 ft lain; lihat stabilitas f dan pose.
+3. **Joint f/h dengan prior `Z0`** (tinggi bak truk) atau bidang jalan; cek apakah f/h terpisah.
+4. **Template mobil** (Fortuner BELMERA / Avanza) + YOLO26-seg + refinement tepi; jalankan protokol f yang sama. Ini menguji mesh non-box dan model/year yang sebenarnya.
+5. **Per-edge metric** untuk sisi bawah; saat ini sisi bawah 10 px tidak terlihat di Chamfer rata-rata.
