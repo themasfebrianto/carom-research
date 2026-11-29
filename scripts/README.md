@@ -227,6 +227,26 @@ $env:PYTHONWARNINGS = "ignore"
 
 Hasil 20 ft TEMA: GeoCalib `f=989,4` (−8,61% vs dash) → mesh fitting dengan template ISO + VP + `delta=0` memberi **f=1111,4** (+2,66%) dengan h fixed. IoU naik **0,9573 → 0,9743**, Chamfer **2,22 → 1,51 px**. `delta` bebas memberi f=1145,6 (+5,82%) dengan IoU +0,0006: f dan yaw saling menukar, jadi VP `delta=0` penting. Joint f/h + prior `Z0=1,65–1,8 m` memberi **f=1118,5** (+3,31%), **h=8,861** (−0,17% vs dash). Namun profil Z0 1,55–1,90 memberi f **1110–1151** dengan IoU datar (0,9734–0,9748); Z0 saja belum cukup untuk memisahkan f/h/Z0. h profile 1D (puncak 8,876) memberi f=1111 (+2,66%) dan lebih stabil. **Multi-frame edge** (`run_multiframe_edge.py`) memakai mask SAM2 t247 + edge-only t247.5: **f=1123,4** (+3,77%), **h=8,784** (−1,03%), **Z0=1,703**; edge 0,75/0,91 px walau mask t247.5 hanya IoU 0,815. Edge-only kedua frame drift (f=1143,5, Z0=2,167), jadi mask t247 tetap anchor skala. Dash fit tetap referensi yang lebih kuat (L/W ISO −0,20%/−0,04%). Detail: `../reports/mesh-fit-vp/README.md`.
 
+### 17. Validasi f di SVLD-3D
+
+`svld_f_test_export_masks.py` mengekspor mask YOLO11n-seg untuk 24 kandidat vehicle-ruler. `svld_f_test_fit.py` memakai box GT (L/W/H) dan kamera GT (phi/theta/h), lalu memfit `f` ke mask:
+
+```powershell
+# mask YOLO (env ultralytics)
+& "D:\Kerjaan\LearnPinhole\backend\.venv\Scripts\python.exe" `
+  scripts\svld_f_test_export_masks.py
+
+# f-only: pose box GT, f bebas
+& "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe" `
+  scripts\svld_f_test_fit.py --out out\svld_f_test\f_only
+
+# pose realistis: X/Y dari bbox bawah + road
+& "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe" `
+  scripts\svld_f_test_fit.py --ground-pose --out out\svld_f_test\ground
+```
+
+Hasil 24 kendaraan: f-only (pose GT) median **3,25%**, p90 **8,91%**, 15/24 <5%; bbox-ground median **6,31%**, p90 **20,46%**, 9/24 <5%; pose-free/yawfixed ~10%. Bottleneck = pose/ground contact, bukan solver f; `veh_size` preset, kamera f GT independen. Detail: `../reports/svld-f-test/README.md`.
+
 ## Uji banding kalibrasi
 
 Skrip di `scripts/calib_compare/` membandingkan GeoCalib, AnyCalib, VP, dan Cawang dengan anchor `w = 3,60 m`. Hasil dan batasannya ada di `reports/calib-compare/README.md`.

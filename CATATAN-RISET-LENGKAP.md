@@ -240,6 +240,7 @@ Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. T
 - Reproyeksi test 8.142 objek: median **0,74 px**, p90 0,85, maks 1,08, 0 objek >2 px.
 - **`veh_size` adalah preset, bukan pengukuran**: 1.164/1.166 Bus trainval `L=12,60 m`; test Bus `12,00/9,46 m`; 184 Truck `L=20,00 m`. MAPE fit adalah self-consistency, bukan akurasi fisik. Detail: `reports/svld-trainval/README.md`.
 - Kamera SVLD menghadap jalan (sudut 4–29°), **bukan side-view**; tidak bisa memvalidasi panjang.
+- **Pilot f dari mask + known box (29 Nov):** 24 kendaraan; dengan pose box GT, median **|Δf| 3,25%** (p90 8,91%, 15/24 <5%); dengan pose bbox-ground, median **6,31%** (p90 20,46%, 9/24 <5%); pose-free/yawfixed ~10%. Bottleneck = pose/ground contact, bukan solver f; bias negatif karena mask body < box. `veh_size` tetap preset; kamera f GT independen. Detail: `reports/svld-f-test/README.md`.
 
 ### 4.4 Geometri 50 objek (self-consistency)
 

@@ -1,0 +1,12 @@
+{
+  "n": 24,
+  "median_abs_e_f_pct": 10.38,
+  "p90_abs_e_f_pct": 21.9,
+  "max_abs_e_f_pct": 23.233,
+  "pass_1pct": 1,
+  "pass_2pct": 2,
+  "pass_5pct": 2,
+  "pass_10pct": 12,
+  "pass_20pct": 19,
+  "note": "GT dims/camera pose; f+X+Y+yaw fitted to YOLO mask; pose initialized at GT box pose"
+}

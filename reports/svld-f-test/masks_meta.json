@@ -1,0 +1,386 @@
+[
+  {
+    "id": "0cam_bus_000667",
+    "class": "Bus",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-D\\DATA2021\\JPEGImages\\real_scene_cam0_000667.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-D\\DATA2021\\Annotations\\real_scene_cam0_000667.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-D\\DATA2021\\Calib\\0cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      428.0,
+      284.0,
+      767.0,
+      688.0
+    ],
+    "bbox_iou": 0.8538,
+    "det_score": 0.8564,
+    "mask_px": 99536
+  },
+  {
+    "id": "0cam_car_005254",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam0_005254.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam0_005254.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\0cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      595.0,
+      506.0,
+      846.0,
+      720.0
+    ],
+    "bbox_iou": 0.9015,
+    "det_score": 0.6133,
+    "mask_px": 44132
+  },
+  {
+    "id": "0cam_car_004778",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam0_004778.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam0_004778.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\0cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      667.0,
+      404.0,
+      849.0,
+      575.0
+    ],
+    "bbox_iou": 0.9664,
+    "det_score": 0.8412,
+    "mask_px": 24597
+  },
+  {
+    "id": "0cam_car_014640",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam0_014640.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam0_014640.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\0cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      720.0,
+      411.0,
+      880.0,
+      561.0
+    ],
+    "bbox_iou": 0.9395,
+    "det_score": 0.8587,
+    "mask_px": 20121
+  },
+  {
+    "id": "1cam_bus_002664",
+    "class": "Bus",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-E\\DATA2021\\JPEGImages\\real_scene_cam1_002664.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-E\\DATA2021\\Annotations\\real_scene_cam1_002664.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-E\\DATA2021\\Calib\\1cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      189.0,
+      177.0,
+      452.0,
+      626.0
+    ],
+    "bbox_iou": 0.873,
+    "det_score": 0.4416,
+    "mask_px": 101027
+  },
+  {
+    "id": "1cam_car_012704",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam1_012704.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam1_012704.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\1cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      451.0,
+      278.0,
+      576.0,
+      486.0
+    ],
+    "bbox_iou": 0.8987,
+    "det_score": 0.5394,
+    "mask_px": 20432
+  },
+  {
+    "id": "1cam_car_005176",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam1_005176.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam1_005176.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\1cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      424.0,
+      295.0,
+      544.0,
+      442.0
+    ],
+    "bbox_iou": 0.9381,
+    "det_score": 0.797,
+    "mask_px": 15241
+  },
+  {
+    "id": "1cam_car_004098",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\real_scene_cam1_004098.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\real_scene_cam1_004098.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\1cam_ManualCamCalibResult.xml",
+    "bbox_gt": [
+      410.0,
+      207.0,
+      498.0,
+      303.0
+    ],
+    "bbox_iou": 0.9235,
+    "det_score": 0.8608,
+    "mask_px": 6976
+  },
+  {
+    "id": "s0c_truck_000617",
+    "class": "Truck",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session0_center_000617.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session0_center_000617.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session0_centre_calibParams.xml",
+    "bbox_gt": [
+      702.0,
+      449.0,
+      1038.0,
+      811.0
+    ],
+    "bbox_iou": 0.9437,
+    "det_score": 0.6868,
+    "mask_px": 93140
+  },
+  {
+    "id": "s0c_car_002850",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session0_center_002850.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session0_center_002850.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session0_centre_calibParams.xml",
+    "bbox_gt": [
+      589.0,
+      465.0,
+      730.0,
+      593.0
+    ],
+    "bbox_iou": 0.9159,
+    "det_score": 0.8904,
+    "mask_px": 13706
+  },
+  {
+    "id": "s0c_car_007499",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_center_007499.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_center_007499.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_centre_calibParams.xml",
+    "bbox_gt": [
+      613.0,
+      479.0,
+      731.0,
+      590.0
+    ],
+    "bbox_iou": 0.9222,
+    "det_score": 0.853,
+    "mask_px": 10504
+  },
+  {
+    "id": "s0c_car_004110",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_center_004110.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_center_004110.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_centre_calibParams.xml",
+    "bbox_gt": [
+      578.0,
+      447.0,
+      699.0,
+      554.0
+    ],
+    "bbox_iou": 0.8567,
+    "det_score": 0.8815,
+    "mask_px": 9476
+  },
+  {
+    "id": "s0r_car_008012",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_right_008012.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_right_008012.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_right_calibParams.xml",
+    "bbox_gt": [
+      721.0,
+      829.0,
+      987.0,
+      1069.0
+    ],
+    "bbox_iou": 0.9473,
+    "det_score": 0.8581,
+    "mask_px": 55996
+  },
+  {
+    "id": "s0r_car_006781",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_right_006781.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_right_006781.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_right_calibParams.xml",
+    "bbox_gt": [
+      728.0,
+      525.0,
+      926.0,
+      736.0
+    ],
+    "bbox_iou": 0.9652,
+    "det_score": 0.6437,
+    "mask_px": 33479
+  },
+  {
+    "id": "s0r_car_007989",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_right_007989.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_right_007989.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_right_calibParams.xml",
+    "bbox_gt": [
+      748.0,
+      600.0,
+      946.0,
+      796.0
+    ],
+    "bbox_iou": 0.9382,
+    "det_score": 0.8866,
+    "mask_px": 32729
+  },
+  {
+    "id": "s0r_car_006690",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_right_006690.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_right_006690.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_right_calibParams.xml",
+    "bbox_gt": [
+      763.0,
+      508.0,
+      940.0,
+      680.0
+    ],
+    "bbox_iou": 0.9557,
+    "det_score": 0.8868,
+    "mask_px": 25374
+  },
+  {
+    "id": "s6r_truck_000462",
+    "class": "Truck",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session6_right_000462.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session6_right_000462.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      901.0,
+      154.0,
+      1288.0,
+      476.0
+    ],
+    "bbox_iou": 0.8443,
+    "det_score": 0.8072,
+    "mask_px": 102457
+  },
+  {
+    "id": "s6r_car_000674",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session6_right_000674.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session6_right_000674.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      1100.0,
+      638.0,
+      1426.0,
+      997.0
+    ],
+    "bbox_iou": 0.8176,
+    "det_score": 0.8336,
+    "mask_px": 114605
+  },
+  {
+    "id": "s6r_car_000224",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session6_right_000224.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session6_right_000224.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      1308.0,
+      432.0,
+      1567.0,
+      675.0
+    ],
+    "bbox_iou": 0.9575,
+    "det_score": 0.8589,
+    "mask_px": 53829
+  },
+  {
+    "id": "s6r_car_008281",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session6_right_008281.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session6_right_008281.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      861.0,
+      441.0,
+      1153.0,
+      693.0
+    ],
+    "bbox_iou": 0.8786,
+    "det_score": 0.8752,
+    "mask_px": 62182
+  },
+  {
+    "id": "s0c_truck_000630",
+    "class": "Truck",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session0_center_000630.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session0_center_000630.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session0_centre_calibParams.xml",
+    "bbox_gt": [
+      864.0,
+      561.0,
+      1389.0,
+      1077.0
+    ],
+    "bbox_iou": 0.9226,
+    "det_score": 0.502,
+    "mask_px": 192598
+  },
+  {
+    "id": "s6r_truck_000815",
+    "class": "Truck",
+    "image": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session6_right_000815.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Annotations\\session6_right_000815.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      652.0,
+      315.0,
+      1127.0,
+      820.0
+    ],
+    "bbox_iou": 0.7733,
+    "det_score": 0.6603,
+    "mask_px": 173800
+  },
+  {
+    "id": "s0r_car_006645",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session0_right_006645.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session0_right_006645.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session0_right_calibParams.xml",
+    "bbox_gt": [
+      1649.0,
+      472.0,
+      1836.0,
+      628.0
+    ],
+    "bbox_iou": 0.7033,
+    "det_score": 0.7369,
+    "mask_px": 19683
+  },
+  {
+    "id": "s6r_car_008293",
+    "class": "Car",
+    "image": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\JPEGImages\\session6_right_008293.jpg",
+    "annotation": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Annotations\\session6_right_008293.xml",
+    "calib": "D:\\Kerjaan\\riset-carom\\data\\svld\\TESTDATA2021\\TESTDATA2021\\Calib\\session6_right_calibParams.xml",
+    "bbox_gt": [
+      692.0,
+      575.0,
+      1032.0,
+      876.0
+    ],
+    "bbox_iou": 0.7806,
+    "det_score": 0.8666,
+    "mask_px": 91764
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "n": 24,
+  "median_abs_e_f_pct": 6.306,
+  "p90_abs_e_f_pct": 20.457,
+  "max_abs_e_f_pct": 35.287,
+  "pass_1pct": 0,
+  "pass_2pct": 5,
+  "pass_5pct": 9,
+  "pass_10pct": 15,
+  "pass_20pct": 21,
+  "note": "GT box dims; pose source=bbox_ground (bbox bottom + road plane); f fitted to YOLO mask; veh_size preset; camera f GT independent"
+}
