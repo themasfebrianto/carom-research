@@ -626,3 +626,63 @@ Tanpa flip: 60%, 50%, 60%. **Tidak lebih baik dari UVH-26 X 1920.** Contoh kesal
 - `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_h_impact.json` – dampak ke `h`.
 - `out/vehicle_anchor_scan/uvh26_bodyclass/overlays/` – overlay manual vs prediksi.
 - `out/vehicle_anchor_scan/bodyclass_models/idcar8_flip_summary.json` – hasil classifier Indonesia.
+
+---
+
+## 15. Satu kelas "tall passenger car" (30 Nov 2026)
+
+**Ide:** jangan klasifikasi semua kendaraan ke 5 kelas bodi. Fokus ke satu kelas tinggi—**tall passenger car**—dan pakai kendaraan itu saja sebagai anchor `h`.
+
+### 15.1 Kenapa tall, bukan SUV saja
+
+Di 20 kendaraan Cawang:
+
+| Kelompok | n | Share |
+|---|---:|---:|
+| Tall (MPV/SUV/MUV) | 15 | 75% |
+| SUV saja | 4 | 20% |
+| MPV saja | 5 | 25% |
+
+SUV bukan yang paling banyak. Yang dominan adalah **tall car**. Tinggi MPV 1,695 m vs SUV 1,70 m hanya beda **0,3%**; sedan/hatchback 1,45–1,50 m beda **15–17%**. Jadi split yang penting adalah **tall vs low**, bukan SUV vs MPV. Memilih SUV saja membuang 11 tall car tanpa menambah akurasi `h`.
+
+### 15.2 Metode
+
+- **Kelas:** `tall` = MPV, SUV, MUV, crossover.
+- **Prior:** `H=1,70 m` untuk semua tall car.
+- **Selector:** UVH-26 YOLOv11-X @1920; terima hanya `SUV`/`MUV` di atas confidence threshold.
+- **Ruler:** rear-face `kp1/kp2` → `kp5/kp6`.
+- **Agregasi:** `h_i = h_lama * 1,70 / H_kelas_lama`; robust weighted median (MAD 2,5). Tidak ada class-wise median karena hanya satu kelas.
+- **Fallback:** kalau anchor <3, pakai global robust median/generic.
+
+### 15.3 Hasil
+
+| Selektor | Conf | n | Coverage | Presisi tall | h all | h robust | Error |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Manual tall (semua) | — | 15 | 75% | 100% | 8,741 | **8,733** | **-1,61%** |
+| SUV | ≥0,5 | 8 | 40% | 88% | 9,045 | 9,045 | +1,90% |
+| SUV | ≥0,6 | 7 | 35% | 100% | 9,045 | 8,741 | -1,52% |
+| SUV+MUV | ≥0,5 | 11 | 55% | 91% | 8,733 | **8,733** | **-1,61%** |
+| SUV+MUV | ≥0,6 | 9 | 45% | 100% | 9,045 | 8,741 | -1,52% |
+
+Baseline manual class-wise: **8,859** (-0,19%). Baseline generic: 8,753 (-1,39%).
+
+**Baca:** satu kelas tall dengan selector UVH `SUV+MUV` conf ≥0,5 memberi **10/11 benar (91%)**, coverage 55%, dan `h=8,733` (-1,61%). Conf ≥0,6 memberi **9/9 benar (100%)**, coverage 45%, `h=8,741` (-1,52%). SUV saja tidak lebih baik dan anchor-nya lebih sedikit. Semua konfigurasi satu kelas masih di dalam gate 5%.
+
+### 15.4 Konsekuensi
+
+- **Trade-off:** presisi tinggi, coverage turun ke 45–55%. Cawang masih cukup karena ada 9–11 anchor lintas frame; frame t120/t360 bisa kosong, jadi fallback global median tetap perlu.
+- **H=1,70** adalah prior pabrikan; H=1,72 memberi `h=8,836` (-0,45%) tetapi itu tuning Cawang. Jangan jadikan default tanpa validasi kamera lain.
+- **Tidak ada class-wise median** karena semua anchor satu kelas; cukup robust weighted median.
+- **Truk/van/bus tidak masuk** kelas tall; kalau terdeteksi, keluarkan atau fallback.
+
+### 15.5 Rekomendasi
+
+1. **Untuk pipeline produksi yang sederhana dan tahan banting:** pakai **one-class tall**—terima hanya tall car high-confidence, fallback kalau anchor kurang.
+2. **Untuk akurasi maksimum:** tetap multi-class + `median within class → median across classes` saat label kelas reliable.
+3. **Langkah berikutnya:** latih classifier biner `tall vs not tall` pada 300–500 crop CCTV; UVH `SUV/MUV` high-confidence bisa jadi teacher/pseudo-label. Target presisi ≥95% dan coverage ≥50%.
+
+### 15.6 Berkas
+
+- `scripts/calib_compare/eval_oneclass_tall.py` – evaluasi selector satu kelas dan dampak `h`.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/oneclass_tall_summary.json` – ringkasan semua threshold.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_yolo11x_1920.json` – prediksi dasar.
