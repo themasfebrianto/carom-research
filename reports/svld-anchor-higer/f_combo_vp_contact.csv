@@ -1,0 +1,2 @@
+id,class,pose_source,dist_m,f_gt,f_fit,e_f_pct,iou_gt_f,iou_fit,mask_px,dims
+0cam_bus_000667,Bus,vp_contact,42.762,3743.78,5386.84,43.887,0.6723,0.716,99536,"[12.0, 2.55, 3.35]"

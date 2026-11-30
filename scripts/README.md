@@ -254,7 +254,7 @@ Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <
   --dims 12.0,2.55,3.35 --out out\svld_f_test\higer_anchor_factory
 ```
 
-Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
+Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. **Combo penuh GeoCalib + median VP + anchor gagal:** `--vp-contact` +43,89%, `--vp-fixed` -53,24%; pose/VP/kontak belum terpisah. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
 
 ## Uji banding kalibrasi
 

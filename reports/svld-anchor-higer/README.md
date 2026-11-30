@@ -3,6 +3,8 @@
 **Tanggal:** 30 November 2026  
 **Tujuan:** memakai satu kendaraan dengan model pasti + dimensi pabrik sebagai anchor skala, seperti container 20 ft di Cawang, lalu menguji f di SVLD.
 
+**Ringkasan:** dimensi pabrik exact **12,0 x 2,55 x 3,35 m** memberi f error **1,65%** dengan pose box GT (preset SVLD 3,20%) dan **16,25%** dengan bbox-ground. Tetapi **combo penuh GeoCalib + median VP + anchor gagal: +43,89% (`vp_contact`) dan -53,24% (`vp_fixed`)**. Anchor dimensi benar, tetapi pose/VP/kontak belum terpisah.
+
 ---
 
 ## 1. Kendaraan yang dipilih
@@ -31,7 +33,18 @@ Mask YOLO11n-seg untuk `0cam_bus_000667`; kamera GT SVLD (f=3743,78; phi/theta/h
 - **pose GT** (X/Y/yaw dari anotasi box) = batas atas terkontrol.
 - **bbox-ground** (X/Y dari bbox bawah + bidang jalan) = pose realistis.
 
-Hasil:
+### 2.1 Combo GeoCalib + median VP + mesh anchor
+
+Ini yang dimaksud "combo": kamera pose dari GeoCalib + median VP, kontak dari bbox bawah, dimensi anchor pabrik, f bebas.
+
+| Varian combo | f awal | f fit (px) | f GT (px) | Error f | IoU |
+|---|---:|---:|---:|---:|---:|
+| `vp_contact` + anchor | - | 5386,8 | 3743,8 | **+43,89%** | 0,672 -> 0,716 |
+| `vp_fixed` + anchor | 2863,0 (GeoCalib, -23,53%) | 1750,8 | 3743,8 | **-53,24%** | 0,474 -> 0,802 |
+
+**Combo gagal.** f/VP pose/kontak saling menukar; f lari ke batas, bukan ke f GT. Anchor dimensi pabrik tidak menyelamatkan pose. Ini bukan hasil 1,65%; angka 1,65% hanya f-only dengan **pose box GT** (bagian berikut).
+
+Hasil f-only/anchor:
 
 | Dimensi box | Pose | f fit (px) | f GT (px) | Error f | IoU (f_gt -> fit) |
 |---|---|---:|---:|---:|---:|
@@ -59,6 +72,7 @@ Hasil:
 **Belum:**
 
 - Pose box GT masih oracle; belum manual 5 titik/8 sudut.
+- **Combo penuh GeoCalib + median VP + anchor gagal:** +43,89% (`vp_contact`), -53,24% (`vp_fixed`). Angka 1,65% bukan performa combo; itu f-only dengan pose GT.
 - Model `000667` diasumsikan sama dengan `003368`; perlu konfirmasi operator.
 - Tinggi pabrik punya 5 varian roof (3,120-3,485); yang dipakai 3,350. Varian roof bus `000667` perlu dikonfirmasi visual/operator.
 - Baru 1 instance; gate anchor 3-5 instance belum.
@@ -83,7 +97,9 @@ Hasil:
 | `f_factory_pose_gt.csv`, `summary_factory_pose_gt.json` | Dimensi pabrik + pose GT |
 | `f_preset_pose_gt.csv`, `summary_preset_pose_gt.json` | Dimensi preset SVLD + pose GT |
 | `f_factory_ground.csv`, `summary_factory_ground.json` | Dimensi pabrik + bbox-ground |
-| `../../scripts/svld_f_test_fit.py` | Fitter f; `--ids`, `--dims` untuk anchor |
+| `f_combo_vp_contact.csv`, `summary_combo_vp_contact.json` | Combo GeoCalib+VP+anchor, VP pose per f |
+| `f_combo_vp_fixed.csv`, `summary_combo_vp_fixed.json` | Combo GeoCalib+VP+anchor, VP pose pada f0 |
+| `../../scripts/svld_f_test_fit.py` | Fitter f; `--ids`, `--dims`, `--vp-contact`, `--vp-fixed` |
 
 Reproduksi:
 
@@ -102,5 +118,13 @@ $py = "C:\Users\omega\AppData\Local\Temp\opencode\geoenv\Scripts\python.exe"
 & $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
   --dims 12.0,2.55,3.35 --ground-pose `
   --out out\svld_f_test\higer_anchor_ground
+
+# Combo penuh: GeoCalib + median VP + anchor
+& $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
+  --dims 12.0,2.55,3.35 --vp-contact `
+  --out out\svld_f_test\higer_combo_vp_contact
+& $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
+  --dims 12.0,2.55,3.35 --vp-fixed `
+  --out out\svld_f_test\higer_combo_vp_fixed
 ```
 

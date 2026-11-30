@@ -1,0 +1,12 @@
+{
+  "n": 1,
+  "median_abs_e_f_pct": 53.236,
+  "p90_abs_e_f_pct": 53.236,
+  "max_abs_e_f_pct": 53.236,
+  "pass_1pct": 0,
+  "pass_2pct": 0,
+  "pass_5pct": 0,
+  "pass_10pct": 0,
+  "pass_20pct": 0,
+  "note": "GT box dims; pose source=vp_fixed_contact; f fitted to YOLO mask; SVLD veh_size is annotation preset, camera f GT independent"
+}
