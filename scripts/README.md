@@ -252,9 +252,15 @@ Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <
 ```powershell
 & $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
   --dims 12.0,2.55,3.35 --out out\svld_f_test\higer_anchor_factory
+
+# Combo 3D box mesh: f+X+Y+yaw; lalu sweep f + box pose bebas
+& $py scripts\svld_f_test_fit.py --ids 0cam_bus_000667 `
+  --dims 12.0,2.55,3.35 --vp-box `
+  --out out\svld_f_test\higer_combo_vp_box
+& $py scripts\svld_vp_box_sweep.py
 ```
 
-Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. **Combo penuh GeoCalib + median VP + anchor gagal:** `--vp-contact` +43,89%, `--vp-fixed` -53,24%; pose/VP/kontak belum terpisah. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
+Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. **Combo penuh GeoCalib + median VP + anchor gagal:** `--vp-contact` +43,89%, `--vp-fixed` -53,24%, `--vp-box-contact` +47,96%, `--vp-box` (3D mesh, f+X+Y+yaw) +52,25%. `svld_vp_box_sweep.py` menunjukkan IoU naik monoton 0,807 (f0) -> 0,891 (f=6500): **f-jarak degenerasi**, tidak ada optimum interior. L/W/H pabrik saja tidak cukup; pose/VP/kontak belum terpisah. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
 
 ## Uji banding kalibrasi
 

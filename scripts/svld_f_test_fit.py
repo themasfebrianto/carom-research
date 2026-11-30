@@ -112,13 +112,20 @@ def mask_iou_at_f(f, pose, dims, calib, width, height, crop, size, obs):
     return float(inter / union) if union else 0.0
 
 
-def vp_mask_iou(f, vp, dims, calib, gt, width, height, crop, size, obs):
+def vp_camera(f, vp, calib, width, height, roll_deg=0.0):
     phi_deg, theta_deg = pose_from_vp(vp[0], vp[1], float(f),
-                                      width / 2.0, height / 2.0)
+                                      width / 2.0, height / 2.0,
+                                      roll_deg)
     c = dict(calib)
     c["f_px"] = float(f)
     c["phi_rad"] = math.radians(phi_deg)
     c["theta_rad"] = math.radians(theta_deg)
+    return c
+
+
+def vp_mask_iou(f, vp, dims, calib, gt, width, height, crop, size, obs,
+                roll_deg=0.0):
+    c = vp_camera(f, vp, calib, width, height, roll_deg)
     ground = backproject_ground(gt[0] + gt[2] / 2.0, gt[1] + gt[3],
                                 c, width, height)
     if ground is None:
@@ -126,6 +133,22 @@ def vp_mask_iou(f, vp, dims, calib, gt, width, height, crop, size, obs):
     L, W, H = dims
     pts = project(box_corners([float(ground[0]), float(ground[1]), 0.0,
                                L, W, H]), c, width, height)
+    pts = to_crop(pts, crop, size)
+    poly = cv2.convexHull(pts.astype(np.float32)).astype(np.int32)
+    pred = np.zeros((size, size), np.uint8)
+    cv2.fillPoly(pred, [poly], 1)
+    pred = pred > 0
+    inter = np.logical_and(pred, obs).sum()
+    union = np.logical_or(pred, obs).sum()
+    return float(inter / union) if union else 0.0
+
+
+def vp_box_iou(f, vp, dims, calib, crop, size, obs, X, Y, yaw,
+               roll_deg=0.0, width=1920, height=720):
+    c = vp_camera(f, vp, calib, width, height, roll_deg)
+    L, W, H = dims
+    pts = project(box_corners([float(X), float(Y), float(yaw), L, W, H]),
+                  c, width, height)
     pts = to_crop(pts, crop, size)
     poly = cv2.convexHull(pts.astype(np.float32)).astype(np.int32)
     pred = np.zeros((size, size), np.uint8)
@@ -149,6 +172,14 @@ def main() -> None:
                     help="camera pose from median VP + contact; yaw=0; fit f")
     ap.add_argument("--vp-fixed", action="store_true",
                     help="VP pose at GeoCalib f0 + contact fixed; fit f")
+    ap.add_argument("--vp-box", action="store_true",
+                    help="VP camera at every f + GeoCalib f0; fit 3D box "
+                         "X,Y,yaw and f against the mask (factory dims)")
+    ap.add_argument("--vp-box-contact", action="store_true",
+                    help="VP camera + bbox contact at every f; fit box yaw "
+                         "and f against the mask (factory dims)")
+    ap.add_argument("--f-range", default="0.50,2.00",
+                    help="f bounds as multiples of GeoCalib f0 for --vp-box*")
     ap.add_argument("--ids", default="", help="comma-separated candidate ids")
     ap.add_argument("--dims", default="", help="override L,W,H (factory anchor)")
     ap.add_argument("--out", default=str(OUT))
@@ -159,13 +190,17 @@ def main() -> None:
     rows = list(csv.DictReader(CSV.open(encoding="utf-8")))
     if args.limit:
         rows = rows[:args.limit]
+    f_lo, f_hi = [float(x) for x in args.f_range.split(",")]
     only_ids = set(x.strip() for x in args.ids.split(",") if x.strip())
     scene_vp = load_scene_vp()
     geo_path = OUT / "geocalib_results.csv"
     geo_f = {}
+    geo_roll = {}
     if geo_path.exists():
-        geo_f = {r["id"]: float(r["f_geo"])
-                 for r in csv.DictReader(geo_path.open(encoding="utf-8"))}
+        geo_rows = list(csv.DictReader(geo_path.open(encoding="utf-8")))
+        geo_f = {r["id"]: float(r["f_geo"]) for r in geo_rows}
+        geo_roll = {r["id"]: float(r.get("roll_deg_geo", 0.0))
+                    for r in geo_rows}
 
     results = []
     pose_results = []
@@ -323,6 +358,101 @@ def main() -> None:
             print(f"[ok] {row['id']} vp-fixed f_gt={f_gt:.1f} "
                   f"f_geo={f0:.1f} f_fit={f_fit:.1f} "
                   f"err={100*(f_fit-f_gt)/f_gt:+.2f}% "
+                  f"IoU {iou_gt:.3f}->{iou_fit:.3f}")
+            continue
+
+        if args.vp_box or args.vp_box_contact:
+            vp = scene_vp.get(row["scene"])
+            f0 = geo_f.get(row["id"])
+            if vp is None or f0 is None:
+                print(f"[skip] {row['id']} no VP/GeoCalib f")
+                continue
+            roll = geo_roll.get(row["id"], 0.0)
+            c0 = vp_camera(f0, vp, calib, obj["width"], obj["height"], roll)
+            ground = backproject_ground(
+                gt[0] + gt[2] / 2.0, gt[1] + gt[3],
+                c0, obj["width"], obj["height"])
+            if ground is None:
+                print(f"[skip] {row['id']} ground backproject failed")
+                continue
+            X0, Y0 = float(ground[0]), float(ground[1])
+            iou_gt = vp_box_iou(f_gt, vp, dims, calib, crop, 256, obs,
+                                X0, Y0, 0.0, roll,
+                                obj["width"], obj["height"])
+
+            if args.vp_box_contact:
+                def objective(p):
+                    ff, yr = float(p[0]), float(p[1])
+                    cc = vp_camera(ff, vp, calib, obj["width"],
+                                   obj["height"], roll)
+                    g = backproject_ground(
+                        gt[0] + gt[2] / 2.0, gt[1] + gt[3], cc,
+                        obj["width"], obj["height"])
+                    if g is None:
+                        return 1.0
+                    iou = vp_box_iou(
+                        ff, vp, dims, calib, crop, 256, obs,
+                        float(g[0]), float(g[1]), yr, roll,
+                        obj["width"], obj["height"])
+                    return 1.0 - iou
+
+                bounds = [(f_lo * f0, f_hi * f0),
+                          (-math.radians(15), math.radians(15))]
+                res = differential_evolution(
+                    objective, bounds, seed=0, maxiter=45, popsize=10,
+                    tol=1e-4, polish=True, workers=1)
+                f_fit, yaw_fit = float(res.x[0]), float(res.x[1])
+                cc = vp_camera(f_fit, vp, calib, obj["width"],
+                               obj["height"], roll)
+                g = backproject_ground(
+                    gt[0] + gt[2] / 2.0, gt[1] + gt[3], cc,
+                    obj["width"], obj["height"])
+                if g is None:
+                    print(f"[skip] {row['id']} box contact failed")
+                    continue
+                X_fit, Y_fit = float(g[0]), float(g[1])
+                pose_source = "vp_box_contact"
+            else:
+                def objective(p):
+                    ff, xx, yy, yr = (float(p[0]), float(p[1]),
+                                      float(p[2]), float(p[3]))
+                    iou = vp_box_iou(
+                        ff, vp, dims, calib, crop, 256, obs,
+                        xx, yy, yr, roll, obj["width"], obj["height"])
+                    return 1.0 - iou
+
+                bounds = [(f_lo * f0, f_hi * f0),
+                          (X0 - 45.0, X0 + 45.0),
+                          (Y0 - 45.0, Y0 + 45.0),
+                          (-math.radians(15), math.radians(15))]
+                res = differential_evolution(
+                    objective, bounds, seed=0, maxiter=60, popsize=12,
+                    tol=1e-4, polish=True, workers=1)
+                f_fit, X_fit, Y_fit, yaw_fit = [float(v) for v in res.x]
+                pose_source = "vp_box"
+
+            iou_fit = 1.0 - float(res.fun)
+            results.append({
+                "id": row["id"], "class": row["class"],
+                "pose_source": pose_source,
+                "dist_m": float(row["dist_m"]),
+                "f_gt": round(f_gt, 2),
+                "f_geo": round(f0, 2),
+                "f_fit": round(f_fit, 2),
+                "e_geo_pct": round(100.0 * (f0 - f_gt) / f_gt, 3),
+                "e_f_pct": round(100.0 * (f_fit - f_gt) / f_gt, 3),
+                "iou_gt_f": round(iou_gt, 4),
+                "iou_fit": round(iou_fit, 4),
+                "X_fit": round(X_fit, 3),
+                "Y_fit": round(Y_fit, 3),
+                "yaw_deg_fit": round(math.degrees(yaw_fit), 3),
+                "mask_px": int(mask.sum()),
+                "dims": [round(d, 3) for d in dims],
+            })
+            print(f"[ok] {row['id']} {pose_source} f_gt={f_gt:.1f} "
+                  f"f_geo={f0:.1f} f_fit={f_fit:.1f} "
+                  f"err={100*(f_fit-f_gt)/f_gt:+.2f}% "
+                  f"yaw={math.degrees(yaw_fit):+.2f}deg "
                   f"IoU {iou_gt:.3f}->{iou_fit:.3f}")
             continue
 

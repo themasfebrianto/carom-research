@@ -83,7 +83,7 @@ GeoCalib dijalankan per citra pada 24 kandidat yang sama; f GT tetap independen.
 - **GeoCalib f pada SVLD buruk:** median 14,73%, p90 31,80%; hanya 5/24 <5% dan 8/24 <10%. Ini konsisten dengan temuan repo: GeoCalib tidak reliabel di SVLD.
 - **Mesh f (pose GT) mengoreksi ~10,2 poin persentase:** median 14,73% -> 3,25%; 23/24 <20%, 23/24 <10%.
 - **Tapi mesh f pose GT memakai pose oracle.** Dengan pose bbox-ground, median 6,31%, p90 20,46%, 21/24 <20%. Jadi koreksi f nyata, tetapi akurasi deployable dibatasi pose/ground contact.
-- **GeoCalib + VP end-to-end belum diuji penuh:** pilot ini memakai kamera `phi/theta/h` GT untuk mesh, bukan pose dari VP. Langkah berikutnya adalah mengganti pose GT dengan VP + kontak, lalu ulangi.
+- **GeoCalib + VP end-to-end belum diuji penuh di pilot 24 ini:** pilot ini memakai kamera `phi/theta/h` GT untuk mesh, bukan pose dari VP. Langkah berikutnya adalah mengganti pose GT dengan VP + kontak, lalu ulangi. **Update 30 Nov:** combo penuh sudah diuji pada anchor Higer `0cam_bus_000667` (VP pose + GeoCalib f0 + box 3D L/W/H pabrik): `vp_contact` +43,89%, `vp_fixed` -53,24%, `vp_box_contact` +47,96%, `vp_box` +52,25%; sweep f dengan box pose bebas naik monoton, f-jarak degenerasi. Detail: `../svld-anchor-higer/README.md`.
 
 ### 3.5 Ganti pose GT: median VP + bbox contact (gagal)
 

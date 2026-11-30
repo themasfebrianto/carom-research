@@ -13,7 +13,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 29 November 2026: uji mesh generik vs parametrik untuk anchor `f`; mesh simple cukup untuk keypoint, bukan silhouette/bbox
 - Tambahan 29 November 2026: mencari `f` dari GeoCalib + median VP + mesh fitting pada kontainer 20 ft Cawang; GeoCalib 989,4 px (-8,6%), h profile 1D f 1111,4 (+2,66%); joint f/h + Z0 1,65-1,8 f 1118,5 (+3,31%), h 8,861; profil Z0 1,55-1,90 memberi f 1110-1151 dengan IoU datar; multi-frame edge hybrid (t247 mask + t247.5 edge-only) memberi f 1123,4 (+3,77%), h 8,784, Z0 1,703
 - Tambahan 29 November 2026: pilot validasi f di SVLD-3D (24 kendaraan); GeoCalib median 14,73% (p90 31,80%), mesh f pose GT 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; koreksi mesh ~10,2 pp; ganti pose GT dengan median VP + bbox contact otomatis gagal (22-42% median); 5 titik manual diperlukan; `veh_size` preset
-- Tambahan 30 November 2026: anchor Higer KLQ6129GAHEVC5K (spesifikasi pabrik 12.000x2.550x3.120-3.485 mm; dipakai 3.350) pada bus route 313; f error 1,65% dengan pose GT vs preset SVLD 3,20%; bbox-ground 16,25%; **combo penuh GeoCalib+median VP+anchor gagal: 43,9-53,2%**; 1 instance, manual 5 titik belum
+- Tambahan 30 November 2026: anchor Higer KLQ6129GAHEVC5K (spesifikasi pabrik 12.000x2.550x3.120-3.485 mm; dipakai 3.350) pada bus route 313; f error 1,65% dengan pose GT vs preset SVLD 3,20%; bbox-ground 16,25%; **combo penuh GeoCalib+median VP+anchor gagal: 43,9-53,2%; 3D box mesh +48-52%**; sweep f dengan box pose bebas naik monoton (IoU 0,807 -> 0,891), jadi **f-jarak degenerasi**; 1 instance, manual 5 titik belum
 
 ## Indeks
 
@@ -42,7 +42,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `calib-compare/` | GeoCalib vs AnyCalib vs VP vs Cawang dengan anchor `w=3,60 m`; termasuk fusi `f` dan median VP + anchor per kamera |
 | `mesh-fit-vp/` | **Mencari `f` dari GeoCalib + VP + mesh**: 20 ft TEMA Cawang; GeoCalib 989,4 (−8,6%) → h profile f 1111,4 (+2,66%); joint f/h + Z0 1,65–1,8 → f 1118,5 (+3,31%), h 8,861; profil Z0 1,55–1,90 → f 1110–1151, IoU datar; **multi-frame edge hybrid** → f 1123,4 (+3,77%), h 8,784, Z0 1,703 |
 | `svld-f-test/` | **Pilot validasi f di SVLD-3D**: 24 kendaraan; GeoCalib 14,73% (p90 31,80%), mesh f pose GT 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; koreksi mesh ~10,2 pp; **VP+bbox contact otomatis gagal 22-42%**; 5 titik manual diperlukan; `veh_size` preset |
-| `svld-anchor-higer/` | **Anchor Higer KLQ6129GAHEVC5K**: spesifikasi pabrik 12.000x2.550x3.120-3.485 mm (dipakai 3.350); f error 1,65% pose GT vs 3,20% preset; bbox-ground 16,25%; **combo full 43,9-53,2% gagal**; 1 instance, 5 titik manual belum |
+| `svld-anchor-higer/` | **Anchor Higer KLQ6129GAHEVC5K**: spesifikasi pabrik 12.000x2.550x3.120-3.485 mm (dipakai 3.350); f error 1,65% pose GT vs 3,20% preset; bbox-ground 16,25%; **combo full 43,9-53,2% gagal; 3D box mesh +48-52%**; sweep IoU naik monoton -> degenerasi f-jarak; 1 instance, 5 titik manual belum |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |

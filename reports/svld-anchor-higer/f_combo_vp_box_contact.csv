@@ -1,0 +1,2 @@
+id,class,pose_source,dist_m,f_gt,f_geo,f_fit,e_geo_pct,e_f_pct,iou_gt_f,iou_fit,X_fit,Y_fit,yaw_deg_fit,mask_px,dims
+0cam_bus_000667,Bus,vp_box_contact,42.762,3743.78,2863.04,5539.18,-23.526,47.957,0.4759,0.7948,-3.058,53.529,3.378,99536,"[12.0, 2.55, 3.35]"
