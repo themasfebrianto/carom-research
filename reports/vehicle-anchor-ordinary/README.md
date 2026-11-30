@@ -539,3 +539,90 @@ Mesh car IoU 0,856; container IoU 0,972. Visual: car ~8/10, container ~9/10. **S
 - `out/vehicle_anchor_scan/autocalib_vehicle/bodyclass_anchor.png` — plot h per kendaraan/frame.
 - `out/vehicle_anchor_scan/cawang_vehicle/mesh_fit/cawang_t0_car0_avanza_auto_fusion_bodyclass/` — overlay mobil.
 - `out/mesh_fit/cawang_20ft/auto_fusion_bodyclass/` — overlay kontainer.
+
+---
+
+## 14. Uji model pretrain untuk kelas bodi (30 Nov 2026)
+
+**Tujuan:** cek apakah model body-class pretrain bisa menggantikan label manual/VLM untuk prior tinggi `H` di Cawang. Ini uji transfer, bukan training.
+
+### 14.1 Setup
+
+- 6 frame Cawang, 20 kendaraan yang sudah punya label manual/VLM (`bodyclass_labels.json`).
+- Box acuan: UrbanOmniDetect-2 (`urbanomni_probe6.json`).
+- Model dijalankan pada frame penuh; box prediksi dicocokkan ke box UrbanOmni dengan IoU, lalu kelasnya dibandingkan per **height group**:
+  - `low`: sedan/hatchback
+  - `mid`: MPV/SUV/MUV/crossover
+  - `high`: van/LCV/pickup
+  - `heavy`: truck/bus/minibus/tempo-traveller
+- Metrik utama: group accuracy dan critical low-vs-mid accuracy. Label manual tetap medium/low, jadi angka ini indikatif.
+
+### 14.2 Hasil UVH-26 (IISc)
+
+Model resmi UVH-26: 14 kelas, CCTV India 1080p, ada `MUV` yang paling dekat dengan MPV Indonesia.
+
+| Model | Input | Match | IoU | Group acc | Low-vs-mid | Acc conf ≥0,6 | Acc conf ≥0,7 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLOv11-S | 1280 | 20/20 | 0,916 | 65,0% | 70,0% | 57,1% (n=7) | 60,0% (n=5) |
+| YOLOv11-X | 1280 | 20/20 | 0,886 | 70,0% | 75,0% | 70,0% (n=10) | 75,0% (n=8) |
+| **YOLOv11-X** | **1920** | **20/20** | **0,906** | **75,0%** | **80,0%** | **92,3% (n=13)** | **100% (n=11)** |
+| YOLOv11-X | 2560 | 20/20 | 0,898 | 70,0% | 80,0% | 80,0% (n=15) | 76,9% (n=13) |
+| YOLOv11-X crop 0,8/640 | 640 | 19/20 | 0,849 | 21,1% | 70,0% | 23,1% (n=13) | 50,0% (n=6) |
+
+**Baca:**
+
+- Box detector bagus (IoU 0,89–0,92), tetapi kelas body belum.
+- **1920 adalah titik terbaik.** Conf ≥0,7 memberi **11/11 benar**, tetapi coverage hanya 55% dan subset yang lolos bias ke SUV. Conf ≥0,6: 12/13 benar (92,3%), coverage 65%.
+- 2560 justru turun; crop ketat gagal total (banyak terbaca truck/bus) karena model kehilangan konteks jalan.
+- Contoh: Avanza t=0 `SUV` 0,572 (benar); t=120 `MUV` 0,338 (benar); t=570 `SUV` 0,760 (benar). Tetapi t=360 MPV terbaca `Hatchback` 0,598 (salah), dan t=480 SUV terbaca `Sedan` 0,676 (salah).
+
+### 14.3 Dampak ke `h`
+
+Mengganti prior manual dengan prediksi UVH-26 X 1920:
+
+| Konfigurasi | h global | Error | h class-wise | Error |
+|---|---:|---:|---:|---:|
+| Manual class-wise (baseline) | 8,753 | -1,39% | **8,859** | **-0,19%** |
+| UVH conf ≥0,6, hanya yang lolos | 9,045 | +1,90% | 8,897 | +0,24% |
+| UVH conf ≥0,7, hanya yang lolos | 9,082 | +2,32% | 8,991 | +1,29% |
+| UVH conf ≥0,7 + generic fallback | 8,753 | -1,39% | 8,886 | +0,12% |
+| UVH 2560 conf ≥0,7, hanya yang lolos | 9,449 | +6,45% | 9,286 | +4,62% |
+
+**Baca:** subset UVH high-confidence memang presisi, tetapi **bias ke SUV** dan membuang MPV/hatchback. Kalau dipakai sendiri, `h` naik +1,3–+2,3%; di 2560 bisa +4,6–+6,5%. Generic fallback menyelamatkan angka, tetapi itu bukan bukti kelasnya bagus.
+
+### 14.4 Model Indonesia 8 kelas
+
+Checkpoint EfficientNetB4-CBAM dari `luthfiarifin/hybrid-envit-car-retrieval` (8 kelas: crossover, hatchback, mpv, offroad, pickup, sedan, truck, van). Training: foto listing OLX/Carmudi/Mobil123, bukan CCTV.
+
+| Crop margin | Flip | Group acc | Mean confidence |
+|---:|:---:|---:|---:|
+| 0,0 | ya | **65,0%** | 0,617 |
+| 0,1 | ya | 45,0% | 0,637 |
+| 0,2 | ya | 55,0% | 0,663 |
+
+Tanpa flip: 60%, 50%, 60%. **Tidak lebih baik dari UVH-26 X 1920.** Contoh kesalahan fatal: t=240 SUV terbaca `sedan` conf 0,991; t=0 MPV besar terbaca `van` 0,599. Domain web listing tidak transfer ke crop CCTV 40–100 px.
+
+### 14.5 Putusan
+
+1. **Model pretrain body-class ada, tetapi belum layak menjadi satu-satunya sumber prior `H`.** Detektor box-nya bagus; klasifikasi body-nya belum.
+2. **UVH-26 YOLOv11-X @1920** adalah baseline terbaik: 75% group, 80% low-vs-mid, 100% pada conf ≥0,7 tetapi coverage 55% dan bias SUV.
+3. **Model Indonesia 8 kelas** tidak menyelesaikan domain gap; akurasi 65% dan confidence tinggi bisa salah.
+4. **Crop ketat gagal**; model butuh konteks frame penuh.
+5. **Fine-tune classifier pada crop CCTV lokal tetap diperlukan.** Target minimal 85% group accuracy, dengan coverage yang cukup dan confusion low-vs-mid yang kecil. Label cukup 4 height group, bukan 8 body style.
+6. `f` tetap dari fusi GeoCalib+AnyCalib/kontainer; `h` tetap dari rear-face ruler + robust class-wise median, dengan fallback global median saat class confidence rendah.
+
+### 14.6 Sumber dan lisensi
+
+- UVH-26: [huggingface.co/iisc-aim/UVH-26](https://huggingface.co/iisc-aim/UVH-26). Model Apache 2.0; varian YOLO tetap terikat AGPL-3.0 Ultralytics.
+- Indonesian 8-class: [github.com/luthfiarifin/hybrid-envit-car-retrieval](https://github.com/luthfiarifin/hybrid-envit-car-retrieval). Checkpoint tersedia, tetapi repo tidak punya lisensi; README menyebut riset saja.
+
+### 14.7 Berkas
+
+- `scripts/calib_compare/test_uvh26_bodyclass.py` – uji UVH-26 pada Cawang, match IoU, metrik group, overlay.
+- `scripts/calib_compare/test_idcar_bodyclass.py` – uji classifier Indonesia 8 kelas.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_yolo11x_1920.json` – hasil terbaik.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_model_comparison.json` – ringkasan semua varian.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_model_comparison.png` – plot akurasi per varian.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_h_impact.json` – dampak ke `h`.
+- `out/vehicle_anchor_scan/uvh26_bodyclass/overlays/` – overlay manual vs prediksi.
+- `out/vehicle_anchor_scan/bodyclass_models/idcar8_flip_summary.json` – hasil classifier Indonesia.
