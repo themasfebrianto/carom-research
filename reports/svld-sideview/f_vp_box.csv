@@ -1,0 +1,2 @@
+id,class,pose_source,dist_m,f_gt,f_geo,f_fit,e_geo_pct,e_f_pct,iou_gt_f,iou_fit,X_fit,Y_fit,yaw_deg_fit,mask_px,dims
+session0_center_000776,Truck,vp_box,42.76,2878.13,2834.76,3021.13,-1.507,4.969,0.5461,0.9047,25.956,43.793,2.535,42613,"[4.8, 2.05, 2.22]"

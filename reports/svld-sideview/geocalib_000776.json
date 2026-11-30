@@ -1,0 +1,25 @@
+{
+  "image": "SVLD-3D-TRAINVAL-SCENE-A-C\\DATA2021\\JPEGImages\\session0_center_000776.jpg",
+  "weights": "pinhole",
+  "camera_model": "pinhole",
+  "image_width": 1920.0001220703125,
+  "image_height": 1080.0,
+  "fx": 2834.760986328125,
+  "fy": 2834.760498046875,
+  "cx": 960.0000610351562,
+  "cy": 540.0,
+  "hfov_deg": 37.41764091497326,
+  "vfov_deg": 21.570376021587663,
+  "pitch_rad": -0.15045179426670074,
+  "pitch_deg_raw": -8.62025283165251,
+  "pitch_deg_down_positive": 8.62025283165251,
+  "roll_rad": -0.08293908834457397,
+  "roll_deg": -4.752059718806766,
+  "gravity_vec3d": [
+    0.08191647380590439,
+    -0.9853041768074036,
+    -0.14988483488559723
+  ],
+  "distortion": null,
+  "focal_uncertainty_px": 477.5518493652344
+}

@@ -182,18 +182,22 @@ def main() -> None:
                     help="f bounds as multiples of GeoCalib f0 for --vp-box*")
     ap.add_argument("--ids", default="", help="comma-separated candidate ids")
     ap.add_argument("--dims", default="", help="override L,W,H (factory anchor)")
+    ap.add_argument("--csv", default=str(CSV))
+    ap.add_argument("--masks", default=str(MASK_DIR))
+    ap.add_argument("--geo", default=str(OUT / "geocalib_results.csv"))
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    mask_dir = Path(args.masks)
 
-    rows = list(csv.DictReader(CSV.open(encoding="utf-8")))
+    rows = list(csv.DictReader(Path(args.csv).open(encoding="utf-8")))
     if args.limit:
         rows = rows[:args.limit]
     f_lo, f_hi = [float(x) for x in args.f_range.split(",")]
     only_ids = set(x.strip() for x in args.ids.split(",") if x.strip())
     scene_vp = load_scene_vp()
-    geo_path = OUT / "geocalib_results.csv"
+    geo_path = Path(args.geo)
     geo_f = {}
     geo_roll = {}
     if geo_path.exists():
@@ -207,7 +211,7 @@ def main() -> None:
     for row in rows:
         if only_ids and row["id"] not in only_ids:
             continue
-        mask_path = MASK_DIR / f"{row['id']}.npy"
+        mask_path = mask_dir / f"{row['id']}.npy"
         if not mask_path.exists():
             print(f"[skip] {row['id']} no mask")
             continue

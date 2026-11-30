@@ -1,0 +1,2 @@
+id,class,pose_source,dist_m,f_gt,f_fit,e_f_pct,iou_gt_f,iou_fit,mask_px,dims
+session0_center_000776,Truck,gt_box,42.76,2878.13,2975.27,3.375,0.7283,0.7398,42613,"[4.8, 2.05, 2.22]"

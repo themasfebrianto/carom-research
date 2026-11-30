@@ -40,10 +40,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--imgsz", type=int, default=1280)
+    ap.add_argument("--csv", default=str(CSV))
+    ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
-    (OUT / "masks").mkdir(parents=True, exist_ok=True)
+    out = Path(args.out)
+    (out / "masks").mkdir(parents=True, exist_ok=True)
 
-    rows = list(csv.DictReader(CSV.open(encoding="utf-8")))
+    rows = list(csv.DictReader(Path(args.csv).open(encoding="utf-8")))
     if args.limit:
         rows = rows[:args.limit]
     model = YOLO(str(WEIGHTS))
@@ -80,7 +83,7 @@ def main() -> None:
         if n > 1:
             idx = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
             mask = labels == idx
-        np.save(OUT / "masks" / f"{row['id']}.npy", mask)
+        np.save(out / "masks" / f"{row['id']}.npy", mask)
         meta.append({
             "id": row["id"], "class": row["class"],
             "image": row["image"], "annotation": row["annotation"],
@@ -91,9 +94,9 @@ def main() -> None:
         })
         print(f"[ok] {row['id']} iou={iou:.3f} score={score:.3f} "
               f"mask={int(mask.sum())}")
-    (OUT / "masks_meta.json").write_text(json.dumps(meta, indent=2),
+    (out / "masks_meta.json").write_text(json.dumps(meta, indent=2),
                                          encoding="utf-8")
-    print(f"wrote {len(meta)} masks to {OUT / 'masks'}")
+    print(f"wrote {len(meta)} masks to {out / 'masks'}")
 
 
 if __name__ == "__main__":

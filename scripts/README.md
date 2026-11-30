@@ -262,6 +262,8 @@ Hasil 24 kendaraan: GeoCalib per image median **14,73%**, p90 **31,80%**, 5/24 <
 
 Hasil: f error **1,65%** dengan pose GT (preset 3,20%); bbox-ground **16,25%**. **Combo penuh GeoCalib + median VP + anchor gagal:** `--vp-contact` +43,89%, `--vp-fixed` -53,24%, `--vp-box-contact` +47,96%, `--vp-box` (3D mesh, f+X+Y+yaw) +52,25%. `svld_vp_box_sweep.py` menunjukkan IoU naik monoton 0,807 (f0) -> 0,891 (f=6500): **f-jarak degenerasi**, tidak ada optimum interior. L/W/H pabrik saja tidak cukup; pose/VP/kontak belum terpisah. 1 instance; manual 5 titik dan 3-5 instance belum. Detail: `../reports/svld-anchor-higer/README.md`.
 
+**Side-view SVLD:** `svld_find_sideview.py` scan 16.829 anotasi; tidak ada bus side-view, hanya 4 frame van putih yang sama. `session0_center_000776` (view 31,9 deg, dimensi preset 4,8x2,05x2,22): f-only **3,37%**, bbox-ground **3,30%**, vp-fixed **1,92%**, vp-box **4,97%**; vp-contact **38,41%**. Perintah: `svld_find_sideview.py --classes Bus,Truck --min-side 30 --min-area 5000 --out reports\svld-sideview\bus_truck`, lalu `svld_f_test_fit.py --csv ... --masks ... --geo ... --ids session0_center_000776 --dims 4.8,2.05,2.22 --vp-box`. Overlay: `svld_sideview_overlay.py`. Detail: `../reports/svld-sideview/README.md`.
+
 ## Uji banding kalibrasi
 
 Skrip di `scripts/calib_compare/` membandingkan GeoCalib, AnyCalib, VP, dan Cawang dengan anchor `w = 3,60 m`. Hasil dan batasannya ada di `reports/calib-compare/README.md`.
