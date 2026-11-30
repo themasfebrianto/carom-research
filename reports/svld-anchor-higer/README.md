@@ -72,7 +72,18 @@ Mesh anchor = 8 sudut box 3D **12,0 x 2,55 x 3,35 m** diproyeksikan, convex hull
 - Pose VP hanya konsisten pada f yang benar. Pada f0 GeoCalib yang meleset -23,53%, pitch/yaw VP ikut salah, sehingga kamera dan box tidak pernah "mengunci" f GT.
 - Jadi **L/W/H pabrik saja tidak cukup**: dimensi benar, tetapi skala f tidak teramati dari satu box + kontak. Angka 1,65% hanya tercapai karena pose box GT (X/Y/yaw) mengunci degenerasi itu.
 
-### 2.3 Hasil f-only/anchor (pose GT vs bbox-ground)
+### 2.3 Visual mesh anchor
+
+![Mesh anchor SVLD](overlays/mesh_anchor_svld.jpg)
+
+- **Kiri atas:** pose box GT + f GT; IoU 0,813. Garis magenta = wireframe box 3D 12,0 x 2,55 x 3,35 m; garis kuning = kontak bawah; hijau = mask YOLO.
+- **Kanan atas:** pose bbox-ground + f GT; box bergeser, IoU 0,752.
+- **Kiri bawah:** combo VP `vp_box`, f=5700 (+52,2%), IoU 0,877. Box terlihat hampir sama dengan pose GT, padahal f salah 52%.
+- **Kanan bawah:** combo VP `vp_box_contact`, f=5539 (+48,0%), IoU 0,793.
+- **Bacaan:** secara visual f=3744 dan f=5700 sama-sama "pas" karena yang terlihat hanya siluet depan; inilah degenerasi f-jarak. IoU justru lebih tinggi di f salah karena box jauh lebih cocok dengan body mask.
+- Box 3,35 m sedikit di atas roof; ini konsisten dengan kecurigaan model/dimensi (badge `000667` terlihat BYD, bukan Higer), jadi H perlu dikonfirmasi.
+
+### 2.4 Hasil f-only/anchor (pose GT vs bbox-ground)
 
 | Dimensi box | Pose | f fit (px) | f GT (px) | Error f | IoU (f_gt -> fit) |
 |---|---|---:|---:|---:|---:|
@@ -131,8 +142,10 @@ Mesh anchor = 8 sudut box 3D **12,0 x 2,55 x 3,35 m** diproyeksikan, convex hull
 | `f_combo_vp_box_contact.csv`, `summary_combo_vp_box_contact.json` | 3D box mesh; f+yaw, kontak bbox per f |
 | `f_combo_vp_box.csv`, `summary_combo_vp_box.json` | 3D box mesh; f+X+Y+yaw |
 | `vp_box_sweep.csv`, `vp_box_sweep.json` | Sweep f, box pose di-fit ulang tiap f |
+| `overlays/mesh_anchor_svld.jpg` | Visual 4 panel: GT pose, bbox-ground, dua combo VP |
 | `../../scripts/svld_f_test_fit.py` | Fitter f; `--ids`, `--dims`, `--vp-contact`, `--vp-fixed`, `--vp-box`, `--vp-box-contact`, `--f-range` |
 | `../../scripts/svld_vp_box_sweep.py` | Sweep f + box pose bebas |
+| `../../scripts/svld_anchor_overlay.py` | Gambar wireframe mesh anchor di SVLD |
 
 Reproduksi:
 
