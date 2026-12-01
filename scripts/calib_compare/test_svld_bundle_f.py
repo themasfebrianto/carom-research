@@ -131,14 +131,39 @@ def attach_gt(objects: list[dict]) -> None:
 
 
 def attach_urbanomni(objects: list[dict], root: Path, weights: Path,
-                     urban_root: Path, imgsz: int, conf: float) -> None:
+                     urban_root: Path, imgsz: int, conf: float,
+                     refined_dir: Path | None = None,
+                     refined_only: bool = False) -> None:
     sys.path.insert(0, str(urban_root))
     from ultralytics import YOLO
 
-    model = YOLO(str(weights))
+    model = None
     cache = {}
     for obj in objects:
         image_name = obj["image"]
+        if refined_dir is not None:
+            rp = refined_dir / f"{image_name}_refined.json"
+            if not rp.exists() and not refined_only:
+                rp = refined_dir / f"{image_name}_initial.json"
+            if rp.exists():
+                data = json.loads(rp.read_text(encoding="utf-8"))
+                kp = np.asarray(data["corners"], dtype=float)
+                best_perm = None
+                best_dist = float("inf")
+                for shift in range(4):
+                    perm = [(shift + i) % 4 for i in range(4)] + \
+                           [4 + (shift + i) % 4 for i in range(4)]
+                    dist = float(np.mean(np.linalg.norm(kp[perm] - obj["v2"], axis=1)))
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_perm = perm
+                obj["obs"] = kp[best_perm] if best_perm else None
+                continue
+            if refined_only:
+                obj["obs"] = None
+                continue
+        if model is None:
+            model = YOLO(str(weights))
         if image_name not in cache:
             image_path = root / "JPEGImages" / f"{image_name}.jpg"
             image = cv2.imread(str(image_path))
@@ -190,6 +215,10 @@ def main() -> None:
     ap.add_argument("--imgsz", type=int, default=1280)
     ap.add_argument("--conf", type=float, default=0.10)
     ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--refined-dir", default=str(OUT / "refined"),
+                    help="Directory with <image>_refined.json corners")
+    ap.add_argument("--refined-only", action="store_true",
+                    help="Skip objects without a refined corner JSON")
     args = ap.parse_args()
 
     root = Path(args.root)
@@ -209,10 +238,14 @@ def main() -> None:
                 attach_gt(selected)
             else:
                 attach_urbanomni(selected, root, Path(args.weights),
-                                 Path(args.urban_root), args.imgsz, args.conf)
+                                 Path(args.urban_root), args.imgsz, args.conf,
+                                 Path(args.refined_dir), args.refined_only)
             f_gt = selected[0]["f_px"] if selected else None
             costs = curve(selected, F_GRID)
             pairs = [(f, c) for f, c in zip(F_GRID, costs) if c is not None]
+            if not pairs:
+                print(f"{mode:9s} {scene:18s} no observations")
+                continue
             f_coarse, c_coarse = min(pairs, key=lambda x: x[1])
             f_best, c_best = refine(selected, f_coarse)
             mode_result[scene] = {

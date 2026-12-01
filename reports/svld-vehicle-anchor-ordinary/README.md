@@ -198,7 +198,28 @@ Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sam
 
 ---
 
-## 8. Berkas
+## 8. Tool refine 8 corner manual
+
+**Bisa.** Tool: `scripts/calib_compare/refine_urbanomni_box.py`.
+
+- mulai dari 8 keypoint UrbanOmni,
+- drag titik yang salah; `a` snap ke edge Canny terdekat, `r` reset, `s` simpan,
+- `--gt-bbox x1,y1,x2,y2` untuk memilih kendaraan target,
+- `--no-gui` untuk ekspor corner awal,
+- output `out/svld_vehicle_anchor/refined/<image>_refined.json`.
+
+Bundle sudah bisa membaca hasil refine:
+
+```text
+py scripts/calib_compare/test_svld_bundle_f.py --mode urbanomni \
+   --refined-dir out/svld_vehicle_anchor/refined --refined-only
+```
+
+Alur pilot: refine 10 kendaraan di 0cam + 10 di session6_right, lalu jalankan bundle `--refined-only`. Target: `f` <5% di dua scene itu. Kalau manual 8-corner belum bisa, berarti masalahnya bukan hanya keypoint.
+
+---
+
+## 9. Berkas
 
 - `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
 - `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
@@ -216,3 +237,5 @@ Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sam
 - `out/svld_vehicle_anchor/box_gt_vs_urbanomni_zoom.png` — 6 contoh zoom.
 - `scripts/calib_compare/test_svld_bundle_f.py` — bundle `f` + pose per kendaraan, GT vs UrbanOmni.
 - `out/svld_vehicle_anchor/bundle_f_summary.json` — hasil 5 scene, dua mode.
+- `scripts/calib_compare/refine_urbanomni_box.py` — editor 8 corner manual + auto-snap.
+- `out/svld_vehicle_anchor/refined/` — JSON corner hasil refine (gitignored).
