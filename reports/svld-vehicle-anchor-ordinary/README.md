@@ -219,7 +219,37 @@ Alur pilot: refine 10 kendaraan di 0cam + 10 di session6_right, lalu jalankan bu
 
 ---
 
-## 9. Berkas
+## 9. Refine dengan median road VP
+
+**Uji pertama:** 16 objek (0cam + session6_right, satu objek per citra). 8 corner UrbanOmni dioptimasi dengan:
+
+- data term ke corner UrbanOmni,
+- shape term (panjang 12 edge),
+- road VP term pada 4 edge panjang,
+- **tanpa constraint vertikal**.
+
+| Metrik | Sebelum | Sesudah |
+|---|---:|---:|
+| Corner error vs GT (median) | 11,9 px | **17,1 px** |
+| `h` error absolut (median) | 13,5% | **14,2%** |
+| `h` p90 | 25,1% | 27,5% |
+
+Beberapa objek membaik (mis. 0cam 004499: h +12,8% → +4,0%), tetapi overall **memburuk**.
+
+**Kenapa:**
+
+- Tidak semua kendaraan sejajar jalan; ada yang parkir/miring/belok. Road VP dipaksakan ke semua edge panjang, sehingga box yang awalnya benar justru diputar.
+- Road VP hanya mengunci satu arah; edge vertikal (sumber `h`) tidak dikoreksi.
+- Shape term + VP weight bisa mendistorsi corner; tuning belum tentu menyelamatkan.
+
+**Putusan:** median road VP saja **belum cukup** untuk refine otomatis. Perlu:
+1. filter kendaraan yang edge panjangnya sudah dekat road VP (mis. <10°),
+2. constraint vertikal (vertical VP/pose) untuk tinggi,
+3. atau fit 3D box dengan dimensi + kamera, bukan 2D corner bebas.
+
+---
+
+## 10. Berkas
 
 - `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
 - `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
@@ -239,3 +269,5 @@ Alur pilot: refine 10 kendaraan di 0cam + 10 di session6_right, lalu jalankan bu
 - `out/svld_vehicle_anchor/bundle_f_summary.json` — hasil 5 scene, dua mode.
 - `scripts/calib_compare/refine_urbanomni_box.py` — editor 8 corner manual + auto-snap.
 - `out/svld_vehicle_anchor/refined/` — JSON corner hasil refine (gitignored).
+- `scripts/calib_compare/refine_boxes_median_vp.py` — refine otomatis dengan median road VP.
+- `out/svld_vehicle_anchor/median_vp_refine/median_vp_refine_results.json` — hasil pilot 16 objek.
