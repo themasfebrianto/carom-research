@@ -29,6 +29,7 @@ Dokumen ini adalah **ringkasan master**. Detail ada di berkas yang ditautkan di 
 | Cakupan street view KartaView | **cakupan baik, matching gagal** | 26/26 usable 2020 `PLANE`; panorama Cawang 2023 210 m; ~25 SIFT/12 LoFTR |
 | Dash + garis solid | **menjanjikan, bersyarat** | BELMERA `f=811,6` (w=3,6); fixed-f RMS 1,674 vs 0,320; `w` dan standar dash dominan |
 | Lane fit f | **belum berhasil** | 0/45; lane extraction |
+| **Lane fit SVLD (standar benar)** | **tervalidasi (GT-guided)** | session0_right **−2,52%**, session6_right **−1,92%**; RMS 2,0/3,2 px; W=3,5 m, P=9 m, dash=1,5 m |
 | Vertical VP otomatis | **belum layak** | 0cam 2/20; 1cam 4/18 |
 | GlobustVP | **tidak turnkey** | vertikal 24–35°, 0 inlier |
 | Lebar/tinggi (mask) | **layak screening** | W 7,1%, H 7,6% |
@@ -231,6 +232,25 @@ Tujuan: `f` dari **GeoCalib + median VP + mesh fitting**, bukan dari dash fit. T
 - **VP menjaga f:** kalau `delta` ikut bebas, f naik ke 1145,6 (+5,82%) sedangkan IoU hanya +0,0006. Yaw dan f saling menukar; `delta=0` dari VP adalah regularisasi penting.
 - **Dash fit tetap referensi lebih kuat:** fit lama `L/W` bebas pada f dash memberi `L=6,046` vs ISO `6,058` (**−0,20%**) dan `W=2,437` vs `2,438` (**−0,04%**), `w_est≈3,60 m`. Mesh f +3,31% adalah koreksi GeoCalib yang konsisten, bukan pengganti.
 - **Batas:** sisi bawah kontainer 10 px di atas mask; `H` standard 2,591 m; satu frame/target; dash fit di-anchor `w=3,60 m`. Detail: `reports/mesh-fit-vp/README.md`.
+
+### 4.2.8 `f` dari marka lajur SVLD dengan standar BrnoCompSpeed (1 Des)
+
+Tujuan: menguji ulang lane fit yang sebelumnya 0/45, dengan standar marka yang benar. Scene A–C SVLD berasal dari BrnoCompSpeed: **lebar lajur 3,5 m, periode dash 9 m, panjang dash 1,5 m**.
+
+- **Median temporal 40 frame** per scene; kendaraan hilang dan marka bersih.
+- Garis/fase awal dari GT XML hanya sebagai pengganti anotasi; endpoint dash dan garis solid di-refine ke kecerahan citra.
+- Fit `fit_dash_line.mjs` dengan `f` bebas: `W=3,5`, periode 9, dash 1,5, garis solid tepi kanan dua lajur (`--solid-offset -2`).
+
+| Scene | Dash | `f` fit | `f` GT | Δ`f` | RMS |
+|---|---:|---:|---:|---:|---:|
+| **session0_right** (40 frame awal) | 5 (citra) | **3893,48** | 3994,17 | **−2,52%** | **2,01 px** |
+| **session0_right** (40 frame akhir) | 5 (citra) | **3908,10** | 3994,17 | **−2,15%** | **2,06 px** |
+| **session6_right** | 4 (citra) | **3319,22** | 3384,25 | **−1,92%** | **3,21 px** |
+| session0_centre | 7 (4 proyeksi + 3 refine) | 2877,92 | 2878,13 | −0,01% | 4,65 px |
+
+- **Koreksi kunci:** asumsi dash **3 m** membuat ujung dash 2× terlalu jauh; dengan dash 1,5 m, `f` s6r berubah dari +19,2% menjadi −1,92%. Lebar lajur 3,2–3,25 m (dipakai lane fit lama) juga bias −8% s/d −14%.
+- **Batas:** anotasi masih GT-guided; hanya 2 scene lurus yang dianggap uji buta; `session0_centre` melengkung. Detektor garis otomatis/manual tanpa GT belum dijalankan.
+- Detail: `reports/svld-lane-f-2026-12-01/README.md`.
 
 ### 4.3 SVLD-3D
 

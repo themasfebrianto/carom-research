@@ -15,6 +15,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 29 November 2026: pilot validasi f di SVLD-3D (24 kendaraan); GeoCalib median 14,73% (p90 31,80%), mesh f pose GT 3,25% (p90 8,91%), bbox-ground 6,31% (p90 20,46%), pose-free ~10%; koreksi mesh ~10,2 pp; ganti pose GT dengan median VP + bbox contact otomatis gagal (22-42% median); 5 titik manual diperlukan; `veh_size` preset
 - Tambahan 30 November 2026: anchor Higer KLQ6129GAHEVC5K (spesifikasi pabrik 12.000x2.550x3.120-3.485 mm; dipakai 3.350) pada bus route 313; f error 1,65% dengan pose GT vs preset SVLD 3,20%; bbox-ground 16,25%; **combo penuh GeoCalib+median VP+anchor gagal: 43,9-53,2%; 3D box mesh +48-52%**; sweep f dengan box pose bebas naik monoton (IoU 0,807 -> 0,891), jadi **f-jarak degenerasi**; 1 instance, manual 5 titik belum
 - Tambahan 30 November 2026: scan **side-view** 16.829 anotasi SVLD; tidak ada bus side-view, hanya 4 frame van putih yang sama. Van side-view `session0_center_000776` (view 31,9 deg): f-only **3,37%**, bbox-ground **3,30%**, vp-fixed GeoCalib+VP **1,92%**, vp-box 3D mesh **4,97%**; `vp-contact` masih **38,41%**. Dimensi 4,8x2,05x2,22 preset, model belum pasti; side view membantu f, tapi pose/kontak tetap perlu dikunci
+- Tambahan 1 Desember 2026: **f dari marka lajur SVLD** dengan standar BrnoCompSpeed (lebar lajur 3,5 m, periode 9 m, dash 1,5 m); session0_right **−2,52%**, session6_right **−1,92%**, RMS 2,0/3,2 px; lane fit lama 0/45 dijelaskan oleh W 3,2–3,25 dan asumsi dash 3 m
 
 ## Indeks
 
@@ -33,6 +34,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `svld-vehicle-anchor/` | **Kendaraan well-known sebagai anchor**: bus Higer 12,6 vs kelas 12 m; anotasi SVLD sirkular |
 | `svld-vehicle-ruler-2026-11-27/` | **Vehicle-ruler L1/L2**: 24 kandidat; pipeline simulasi 24/24; bbox 14,8%, mask 7,1%, tangent hull 3,8% vs face; lane detector 3/22 <10%; clicker + evaluator |
 | `svld-calib-fusion/` | **AnyCalib + fusion f + lane fit**: AnyCalib 6/100; VP+Any 34/100; lane fit 0/45; fusi buta 17/100 vs GeoCalib 20/100, anchor per kamera 4,28% |
+| `svld-lane-f-2026-12-01/` | **f dari marka lajur SVLD**: standar BrnoCompSpeed W=3,5 m, periode 9 m, dash 1,5 m; session0_right −2,52%, session6_right −1,92%; anotasi GT-guided |
 | `svld-vehicle-vp/` | **PerspectiveFields + vehicle VP + 3D box PnP**: PF gagal 4/5 scene; deep_vp dicek; 3D box GT f 0,00-0,21% |
 | `centerloc3d-eval-2026-11-29/` | **Evaluasi checkpoint CenterLoc3D epoch 13**: 60 citra/scene; vertex 5,5–9,1 px; box 3D belum layak PnP |
 | `presentation-f-2026-11-29/` | **Deck presentasi f**: 8 slide, CSV ringkas, demo PnP sederhana |
