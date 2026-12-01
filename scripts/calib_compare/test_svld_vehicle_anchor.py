@@ -118,6 +118,8 @@ def parse_annotation(path: Path, calib_dir: Path) -> tuple[dict, list[dict]]:
             "bbox": bbox,
             "v2": p2,
             "v3": p3,
+            "L_m": float(dims[0]),
+            "W_m": float(dims[1]),
             "H_m": float(dims[2]),
             "f_px": calib["f_px"],
             "phi_rad": calib["phi_rad"],
