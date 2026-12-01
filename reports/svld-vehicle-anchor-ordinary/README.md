@@ -115,7 +115,51 @@ Jadi pipeline lengkap `GeoCalib + AnyCalib + median VP + vehicle h` akan gagal d
 
 ---
 
-## 6. Berkas
+## 6. Vertical VP dari box kendaraan
+
+**Ide:** setiap box 8 sudut punya 4 edge vertikal. Semua edge vertikal dalam satu scene harus bertemu di **vertical VP**. Fit VP per frame, ambil median antar-frame, lalu gabungkan dengan road VP:
+
+```text
+f^2 = -[(u_road-cx)(u_vert-cx) + (v_road-cy)(v_vert-cy)]
+```
+
+### 6.1 GT boxes (batas atas geometri)
+
+| Scene | Frame | Vertical VP median | f estimate | f GT | Error |
+|---|---:|---:|---:|---:|---:|
+| 0cam | 945 | (671, 28.940) | 3.472 | 3.744 | **-7,27%** |
+| 1cam | 792 | (633, 3.539) | 1.121 | 1.142 | -1,82% |
+| session0_centre | 183 | (991, 16.333) | 2.829 | 2.878 | -1,70% |
+| session0_right | 204 | (991, 27.792) | 4.206 | 3.994 | +5,32% |
+| session6_right | 113 | (988, 12.759) | 3.337 | 3.384 | -1,39% |
+
+**3/5 scene <5%**, median absolut ~1,8%. Ini membuktikan geometrinya benar: vertical VP dari box GT + road VP bisa mendekati f. Tetapi 0cam dan session0_right masih di luar 5%. Road VP yang dipakai adalah titik pertama `vanishPoints`; f juga sensitif terhadap error road VP.
+
+### 6.2 UrbanOmni boxes (persepsi nyata)
+
+| Scene | f estimate | f GT | Error |
+|---|---:|---:|---:|
+| 0cam | 5.082 | 3.744 | **+35,8%** |
+| 1cam | 1.731 | 1.142 | **+51,6%** |
+| session0_centre | 12.024 | 2.878 | **+317,8%** |
+| session0_right | invalid | 3.994 | per-frame median +747% |
+| session6_right | 8.479 | 3.384 | **+150,5%** |
+
+Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sampai **+4 juta** piksel. Median antar-frame tidak menyelamatkan karena setiap frame sudah ill-conditioned.
+
+**Kenapa:** vertical VP berada sangat jauh di luar gambar (v 12.000–30.000 px untuk GT; bisa jauh lebih ekstrem untuk keypoint noisy). Interseksi garis vertikal pendek (50–100 px) dengan error 2–3 px menggeser VP ribuan piksel. Median hanya membantu kalau estimasi per frame tidak bias; di sini bias dan outliernya besar.
+
+### 6.3 Putusan
+
+1. **Secara teori bisa**, dan GT box membuktikannya (3/5 <5%).
+2. **Dengan UrbanOmni zero-shot belum bisa**: +36% s/d +318%, bahkan invalid.
+3. Banyak frame + median **tidak cukup** karena VP-nya jauh dan estimasi per frame tidak stabil.
+4. Untuk f dari vertical VP, keypoint harus jauh lebih akurat (sub-piksel) atau edge vertikal lebih panjang/manual.
+5. Untuk sekarang, f tetap dari fusi GeoCalib+AnyCalib/kontainer/dash; vertical VP dari box adalah jalur riset, bukan solusi produksi.
+
+---
+
+## 7. Berkas
 
 - `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
 - `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
@@ -125,3 +169,6 @@ Jadi pipeline lengkap `GeoCalib + AnyCalib + median VP + vehicle h` akan gagal d
 - `out/svld_vehicle_anchor/matched_gtcorner_summary.json` — GT corner pada subset yang sama.
 - `out/svld_vehicle_anchor/svld_vehicle_anchor_summary.png` — plot per scene, jarak, histogram.
 - `out/svld_vehicle_anchor/overlays/` — overlay GT vs deteksi vs keypoint.
+- `scripts/calib_compare/test_svld_vertical_vp.py` — vertical VP dari box GT/UrbanOmni.
+- `out/svld_vehicle_anchor/vertical_vp_gt.json` — hasil vertical VP dari 8 sudut GT.
+- `out/svld_vehicle_anchor/vertical_vp_urbanomni.json` — hasil vertical VP dari keypoint UrbanOmni.
