@@ -209,7 +209,29 @@ Hasil 20 ft TEMA: $L=6{,}046$ m vs 6,058 m (−0,2%), $W=2{,}437$ m, IoU 0,972.
 py scripts\cawang_container_anchor.py --out out\timepass\anchor
 ```
 
-Menggabungkan hasil 20 ft TEMA (SAM2) dan 40 ft SINKOR (GrabCut). Hasil: 20 ft **6,046 m (−0,2%)**; 40 ft GrabCut **12,45 m (+2,1% vs 40 ft)** tetapi W bias dan tipe 40/45 ft belum pasti. 20 ft memvalidasi skala 3,6 m **di Cawang**; lokasi lain tetap perlu ukur. Detail: `../reports/cawang-container-anchor/README.md`.
+Menggabungkan hasil 20 ft TEMA (SAM2) dan 40 ft SINKOR (GrabCut). Hasil: 20 ft **6,046 m (-0,2%)**; 40 ft GrabCut **12,45 m (+2,1% vs 40 ft)** tetapi W bias dan tipe 40/45 ft belum pasti. 20 ft memvalidasi skala 3,6 m **di Cawang**; lokasi lain tetap perlu ukur. Detail: `../reports/cawang-container-anchor/README.md`.
+
+### 16. Pengukuran kendaraan Cawang end-to-end
+
+`scripts\cawang_measure_frame.py` (single frame) dan `scripts\cawang_measure.py` (video) menggabungkan dash fit Cawang, YOLO26-seg, lower envelope, tangent hull, dan BEV.
+
+Prinsip:
+
+- **Panjang** dari lower envelope + back-projection H; hanya untuk side/3-4 view.
+- **Lebar/tinggi** dari tangent hull hanya jika `hull_iou` cukup; jika tidak, prior kelas dengan flag.
+- **Rear view** tidak diukur panjangnya.
+- **BEV** near-bottom / far-top; kamera di bawah-tengah.
+- **CSV/JSON** memuat sumber tiap dimensi dan `valid`/`fully_measured`.
+
+Hasil 1 Desember 2026:
+
+| Objek | L | Referensi | Error |
+|---|---:|---:|---:|
+| 20 ft TEMA container-only | 6,046 m | 6,058 m | -0,2% |
+| 40 ft SINKOR whole truck | 14,795 m | ±14,6 m | +1,3% |
+| SUV rear | tidak diukur | — | rear view |
+
+Detail: `../reports/cawang-e2e-2026-12-01/README.md`.
 
 ### 16. Mencari `f` dari GeoCalib + VP + mesh
 

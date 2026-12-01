@@ -1,0 +1,33 @@
+{
+  "class_name": "truck",
+  "view": "rear",
+  "L": null,
+  "W": 2.0405055356338626,
+  "H": 1.834603346594271,
+  "L_src": "none",
+  "W_src": "lower_envelope",
+  "H_src": "tangent_hull",
+  "L_env": 3.6103893465585664,
+  "W_env": 2.0405055356338626,
+  "side_ratio": 0.13947642681546604,
+  "hull_iou": 0.8940849595887191,
+  "depth": 32.95799632942905,
+  "centre": [
+    4.8994857260114255,
+    34.311405070581536
+  ],
+  "cut": false,
+  "valid": false,
+  "fully_measured": false,
+  "reason": "L_unmeasured;rear_view_no_length",
+  "mask_area": 5326,
+  "conf": 0.6074203252792358,
+  "seed_iou": 0.9888255596160889,
+  "track_id": 1,
+  "bbox": [
+    758.8067016601562,
+    524.7530517578125,
+    839.3053588867188,
+    604.8438720703125
+  ]
+}

@@ -274,6 +274,19 @@ Tujuan: menerapkan klasifikasi A–E ke video di `videos/`, bukan hanya Cawang/S
 - **D/E bukan vonis:** semua punya jalur upgrade (segmen lurus, anotasi manual, ukur `W`, cek known).
 - Detail: `reports/cctv-dash-test-2026-12-01/README.md`.
 
+### 4.2.10 Cawang end-to-end: box + homografi (1 Des)
+
+Tujuan: menutup loop Cawang dari kalibrasi dash fit sampai pengukuran kendaraan dan BEV, tanpa angka mustahil.
+
+- **Kalibrasi tetap:** `f=1082,58`, pitch `2,432°`, yaw `0,271°`, `h=8,876`, `W=3,60`; kontainer 20 ft TEMA `6,046 × 2,437 × 2,591 m` (−0,2% / −0,04%, IoU 0,972).
+- **Panjang dari lower envelope + H**, bukan tangent hull. 40 ft SINKOR side-view: **L=14,795 m** vs total referensi ±14,6 m (**+1,3%**).
+- **Tangent hull container 20 ft gagal:** L 7,871 (+29,9%), W 2,873 (+17,8%), H 3,351 (+29,3%). Ini alasan tangent hull tidak boleh jadi sumber panjang.
+- **BEV diperbaiki:** near di bawah, far di atas; kamera di bawah-tengah; footprint 40 ft di lajur kiri pada 30–40 m.
+- **Rear view ditolak:** SUV rear tidak diberi panjang (lower envelope hanya lebar); W 2,04 m (+10%), H 1,84 m. Status `valid=no`, bukan angka palsu.
+- **Batas:** W/H truk side-view belum penuh (W prior 2,40, H tangent 4,28); video/tracking masih berpindah target; Avanza/multi-frame belum.
+- Skrip: `scripts/cawang_measure_frame.py` (single frame), `scripts/cawang_measure.py` (video).
+- Detail: `reports/cawang-e2e-2026-12-01/README.md`.
+
 ### 4.3 SVLD-3D
 
 - Test set: 2.237 citra, 8.142 objek; **7.396 Car, 745 Bus, 1 Truck**.

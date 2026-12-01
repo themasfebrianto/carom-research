@@ -17,6 +17,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 30 November 2026: scan **side-view** 16.829 anotasi SVLD; tidak ada bus side-view, hanya 4 frame van putih yang sama. Van side-view `session0_center_000776` (view 31,9 deg): f-only **3,37%**, bbox-ground **3,30%**, vp-fixed GeoCalib+VP **1,92%**, vp-box 3D mesh **4,97%**; `vp-contact` masih **38,41%**. Dimensi 4,8x2,05x2,22 preset, model belum pasti; side view membantu f, tapi pose/kontak tetap perlu dikunci
 - Tambahan 1 Desember 2026: **f dari marka lajur SVLD** dengan standar BrnoCompSpeed (lebar lajur 3,5 m, periode 9 m, dash 1,5 m); session0_right **−2,52%**, session6_right **−1,92%**, RMS 2,0/3,2 px; lane fit lama 0/45 dijelaskan oleh W 3,2–3,25 dan asumsi dash 3 m
 - Tambahan 1 Desember 2026: **uji dash fit 8 video CCTV Bina Marga** di `videos/`; 2 kamera B− (BELMERA f=809,3; PLUIT f=1003,9), 1 C (CIAWI KM55), 4 D, 1 E; semua statis <1 px; Pluit lolos setelah dua garis dash dipasangkan benar
+- Tambahan 1 Desember 2026: **Cawang end-to-end single-frame**: 20 ft container −0,2%; 40 ft SINKOR lower envelope L=14,795 (+1,3% vs ±14,6); BEV diperbaiki; rear view menolak panjang; W/H truk masih prior/tangent
 
 ## Indeks
 
@@ -55,6 +56,8 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `cctv-geolocation-2026-11-27/` | **Geolokasi CCTV Bina Marga + KartaView**: 258 kamera, 26 Dalam Kota; semua punya citra 2020; matching Cawang 2023 lemah (~25 SIFT/12 LoFTR) |
 | `cctv-solid-line-2026-11-27/` | **Dash + garis solid**: BELMERA `f=811,6` (w=3,6 m); fixed-f RMS 1,674 vs 0,320; BORR melengkung, tidak valid |
 | `cctv-dash-test-2026-12-01/` | **Uji dash fit 8 video**: BELMERA B− `f=809,3`; PLUIT B− `f=1003,9` (2 garis dash, 3 dash/garis); CIAWI KM55 C `f=1300–1480`; 4 D, 1 E; statis <1 px; sensitivitas W/P/D |
+| `cawang-e2e-2026-12-01/` | **Cawang single-frame end-to-end**: 20 ft container −0,2%; 40 ft SINKOR L=14,795 (+1,3%); BEV near-bottom/far-top; rear view menolak panjang; W/H truk belum penuh |
+| `cawang-realtime-box-2026-12-01/` | **Cawang realtime box awal**: BEV + tangent hull per frame; tangent hull gagal 18–30% pada kontainer 20 ft |
 
 ### `i24/`
 
