@@ -252,6 +252,28 @@ Tujuan: menguji ulang lane fit yang sebelumnya 0/45, dengan standar marka yang b
 - **Batas:** anotasi masih GT-guided; hanya 2 scene lurus yang dianggap uji buta; `session0_centre` melengkung. Detektor garis otomatis/manual tanpa GT belum dijalankan.
 - Detail: `reports/svld-lane-f-2026-12-01/README.md`.
 
+### 4.2.9 Uji dash fit pada 8 video CCTV Bina Marga (1 Des)
+
+Tujuan: menerapkan klasifikasi A–E ke video di `videos/`, bukan hanya Cawang/SVLD. Semua 8 kamera **statis** (phase correlation <1 px antara dua waktu berjauhan).
+
+| Kamera | Marka | `f` (px) | RMS | Grade | Catatan |
+|---|---|---:|---:|---|---|
+| **BELMERA KM 25+200** | 4 dash + 1 solid | **809,32** | **0,551** | **B−** | `W=3,6` standar; 3-dash 811,55 (Δ0,27%); `W=3,0` → f≈985 |
+| **PLUIT KM 24+800** | 2 garis dash × 3 | **1003,87** | **0,487** | **B−** | 2 garis berdampingan; scan minimum ~1000; rentang 29–56 m |
+| BORR KM 03+400 | 1 dash + 1 solid | — | — | D | melengkung; f=987 tidak valid |
+| BORR KM 00+100 | 1 dash | — | — | D | merge/split; RMS 19,6 |
+| BORR KM 00+900 | 1 dash (2) | — | — | D | hanya 2 dash |
+| CIAWI IC KM 48 | 1 dash | — | — | D | melengkung; h=26 m |
+| CIAWI KM 55+050 | 5 dash + 1 solid | **1300–1480** | **1,3–2,5** | **C** | anotasi manual kasar; potensi B dengan sub-piksel |
+| PRIOK KM 13+200 | solid saja | — | — | E | tidak ada dash; f tidak teridentifikasi |
+
+- **Pluit dulu gagal karena salah pasangan garis:** `pluit_sel.json` mencampur dash dari dua garis (id 0/15/22) dan memakai dash terpotong tepi citra. Dengan pasangan benar (0/14/21 dan 1/15/22), RMS turun 16,2 → 0,49 px.
+- **Sensitivitas Pluit:** `W` ±0,2 m → `f` ±5,3–5,9%; `P` ±1 m → ±5,5–5,6%; `D` ±0,5 m → ±2,6–2,8%. `W/P/D` adalah error dominan, bukan noise piksel.
+- **Tidak ada A:** `W/P/D` belum diukur per lokasi dan belum ada cek objek known; B− adalah status yang jujur.
+- **CIAWI KM 55 C:** 5 dash + 16 titik solid; `f` nominal 1340 (lebar 704), scan minimum ~1350, RMS 1,29 px. Tetapi `f` bergeser 1315–1477 (~12%) saat `u` dikoreksi ~10 px; `σf` statistik 2,37% tidak menangkap error anotasi. Anotasi sub-piksel bisa menaikkan ke B.
+- **D/E bukan vonis:** semua punya jalur upgrade (segmen lurus, anotasi manual, ukur `W`, cek known).
+- Detail: `reports/cctv-dash-test-2026-12-01/README.md`.
+
 ### 4.3 SVLD-3D
 
 - Test set: 2.237 citra, 8.142 objek; **7.396 Car, 745 Bus, 1 Truck**.
@@ -462,6 +484,7 @@ Grounding DINO tiny + SAM 2.1 tiny.
 |---|---|
 | `RISET-CAROM-Air-untuk-CCTV.md` | laporan riset utama |
 | `SOP-KALIBRASI-CCTV.md` | SOP kalibrasi (GeoCalib §0.3, degenerasi §5) |
+| `SOP-KALIBRASI-GARIS-DASH.md` | **Klasifikasi A–E kamera dari garis dash**: anchor, jumlah garis/dash, gerbang fit, homografi metrik; template CSV Bina Marga |
 | `SOP-PENGUKURAN-DIMENSI-KENDARAAN.md` | SOP pengukuran L/W/H |
 | `KALIBRASI-CCTV-CAWANG-REV2.md` | kalibrasi Cawang yang berlaku |
 | `AUDIT-16-15-44.md` | studi kasus rekaman tidak layak |

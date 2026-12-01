@@ -1,0 +1,2 @@
+camera_id,location,resolution,static,road_straight,dash_lines,solid_lines,dash_count,solid_points,W_m,W_source,P_m,P_source,D_m,D_source,h_m,h_source,anchor_missing,grade,missing,upgrade
+Cawang KM 00+500,Tol Dalam Kota,1280x720,yes,yes,2,1,6,20,3.60,container 20ft,13,toll standard,5,toll standard,8.876,dash fit,none,B,multi-frame spread not yet,add 3-5 medians -> A

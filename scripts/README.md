@@ -494,6 +494,30 @@ node scripts\calib_compare\fit_dash_line.mjs `
 
 Hasil: 258 kamera Bina Marga, 222 berkoordinat; Dalam Kota 26 kamera, offset existing vs OSM median 21,8 m. KartaView 26/26 usable, median 2,1 m, semua 2020 `PLANE`; panorama Cawang 2023 210 m, hanya ~25 SIFT/12 LoFTR. Dash + solid BELMERA memberi `f=811,55` (w=3,6 m), fixed `f=989,11` RMS 1,674 vs 0,320 dash-only; `w` dan standar dash tetap sistematis. Detail: `../reports/cctv-geolocation-2026-11-27/README.md` dan `../reports/cctv-solid-line-2026-11-27/README.md`.
 
+Pipeline uji dash fit pada video CCTV (1 Des 2026):
+
+```powershell
+py scripts\calib_compare\video_median.py videos\pluit_km24_800_2026-08-10.mp4 `
+  --start 300 --duration 30 --n 30 --out out\pluit_med_300.png
+
+py scripts\calib_compare\detect_dashes.py out\pluit_med_300.png `
+  --roi 550,380,1280,720 --thr 120 --out out\pluit_dashes.csv
+
+py scripts\calib_compare\group_dashes.py out\pluit_dashes.csv out\pluit_med_300.png `
+  --out out\pluit_groups.png
+
+node scripts\calib_compare\fit_dash_line.mjs `
+  --frame pluit_2lane --dashes reports\cctv-dash-test-2026-12-01\pluit_dashes.json `
+  --width 1280 --height 720 --period 13 --dash-length 5 --lane-width 3.6 --lanes 2 `
+  --out out\pluit_fit --scan-f 700:1400:50
+
+py scripts\calib_compare\overlay_dash_fit.py `
+  --image out\pluit_med_300.png --fit out\pluit_fit.json `
+  --dashes reports\cctv-dash-test-2026-12-01\pluit_dashes.json --out out\pluit_overlay.png
+```
+
+`group_dashes.py` hanya alat bantu: pada Pluit ia bisa salah memasangkan garis; periksa overlay. Hasil 8 video: BELMERA B− `f=809,3`, PLUIT B− `f=1003,9` (2 garis dash), CIAWI KM55 C `f≈1300–1480`, 4 D, 1 E. Detail: `../reports/cctv-dash-test-2026-12-01/README.md`.
+
 ## Catatan teknis
 
 - **`P` I24-3D ditulis 3×4** di file (README dataset menulis `[4,3]`); parser menerima keduanya.

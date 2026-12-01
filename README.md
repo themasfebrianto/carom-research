@@ -12,6 +12,7 @@ Kajian adaptasi metode CAROM Air (drone) untuk pengukuran dimensi kendaraan dari
 | `AUDIT-16-15-44.md` | Audit rekaman kedua (480×360 substream) — **tidak layak**, beserta analisis penyebabnya |
 | `KALIBRASI-CCTV-CAWANG.md` | Revisi 1 kalibrasi. **Digantikan** — angka $f$, $h$, $w$ di dalamnya tidak sahih |
 | `SOP-KALIBRASI-CCTV.md` | Prosedur operasional kalibrasi, berlaku umum untuk CCTV mana pun |
+| `SOP-KALIBRASI-GARIS-DASH.md` | **Klasifikasi A–E kamera dari garis dash**: anchor, jumlah garis/dash, gerbang fit, homografi metrik |
 | `SOP-PENGUKURAN-DIMENSI-KENDARAAN.md` | Prosedur operasional pengukuran dimensi kendaraan |
 | `PAPER-REPO-Untuk-Menutup-Kelemahan.md` | Peta paper/repo untuk menutup kelemahan: ground truth I24-3D/SVLD-3D, pipeline SKoPe3D/OpenPifPaf/GSNet, kalibrasi naver/cctv, skala MoGe-2 |
 | `PLAN-PENUTUPAN-KELEMAHAN.md` | Rencana penutupan kelemahan per fase: gerbang lulus/gagal, langkah, dan status |

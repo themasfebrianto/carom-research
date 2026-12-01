@@ -234,3 +234,31 @@ Dengan `w = 3,60 m`:
   Ini spesifik Cawang; lihat `reports/calib-compare/fusion-2026-11-26.md`.
 
 Lihat `reports/calib-compare/README.md` untuk tabel lengkap dan batasan.
+
+## Pipeline dash fit pada video CCTV (1 Desember 2026)
+
+Urutan yang dipakai untuk 8 video di `videos/`:
+
+1. `video_median.py` — median temporal 30 frame dari segmen video.
+2. `detect_dashes.py` — kandidat dash dari kecerahan; periksa CSV/overlay.
+3. `group_dashes.py` — kelompokkan kandidat menjadi garis lurus; **hanya alat bantu**, periksa overlay karena chance alignment bisa muncul.
+4. `fit_dash_line.mjs` — fit `f`, pitch, yaw, `h`, `Xp`, `Y0`; `--lanes 2` untuk dua garis dash; `--solid` untuk garis kedua; `--scan-f` untuk uji identifiabilitas.
+5. `overlay_dash_fit.py` — proyeksikan dash/solid hasil fit kembali ke citra.
+
+Hasil: `BELMERA` B− `f=809,32` (4 dash + solid), `PLUIT` B− `f=1003,87` (2 garis dash × 3), `CIAWI KM55` C `f≈1340` (anotasi masih kasar), 4 kamera D, 1 E. Detail dan batasan: `../reports/cctv-dash-test-2026-12-01/README.md`.
+
+Contoh Pluit:
+
+```powershell
+py scripts/calib_compare/video_median.py videos/pluit_km24_800_2026-08-10.mp4 `
+  --start 300 --duration 30 --n 30 --out out/pluit_med_300.png
+
+node scripts/calib_compare/fit_dash_line.mjs `
+  --frame pluit_2lane --dashes reports/cctv-dash-test-2026-12-01/pluit_dashes.json `
+  --width 1280 --height 720 --period 13 --dash-length 5 --lane-width 3.6 --lanes 2 `
+  --out out/pluit_fit --scan-f 700:1400:50
+
+py scripts/calib_compare/overlay_dash_fit.py `
+  --image out/pluit_med_300.png --fit out/pluit_fit.json `
+  --dashes reports/cctv-dash-test-2026-12-01/pluit_dashes.json --out out/pluit_overlay.png
+```

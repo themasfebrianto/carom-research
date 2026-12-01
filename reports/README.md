@@ -16,6 +16,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 30 November 2026: anchor Higer KLQ6129GAHEVC5K (spesifikasi pabrik 12.000x2.550x3.120-3.485 mm; dipakai 3.350) pada bus route 313; f error 1,65% dengan pose GT vs preset SVLD 3,20%; bbox-ground 16,25%; **combo penuh GeoCalib+median VP+anchor gagal: 43,9-53,2%; 3D box mesh +48-52%**; sweep f dengan box pose bebas naik monoton (IoU 0,807 -> 0,891), jadi **f-jarak degenerasi**; 1 instance, manual 5 titik belum
 - Tambahan 30 November 2026: scan **side-view** 16.829 anotasi SVLD; tidak ada bus side-view, hanya 4 frame van putih yang sama. Van side-view `session0_center_000776` (view 31,9 deg): f-only **3,37%**, bbox-ground **3,30%**, vp-fixed GeoCalib+VP **1,92%**, vp-box 3D mesh **4,97%**; `vp-contact` masih **38,41%**. Dimensi 4,8x2,05x2,22 preset, model belum pasti; side view membantu f, tapi pose/kontak tetap perlu dikunci
 - Tambahan 1 Desember 2026: **f dari marka lajur SVLD** dengan standar BrnoCompSpeed (lebar lajur 3,5 m, periode 9 m, dash 1,5 m); session0_right **−2,52%**, session6_right **−1,92%**, RMS 2,0/3,2 px; lane fit lama 0/45 dijelaskan oleh W 3,2–3,25 dan asumsi dash 3 m
+- Tambahan 1 Desember 2026: **uji dash fit 8 video CCTV Bina Marga** di `videos/`; 2 kamera B− (BELMERA f=809,3; PLUIT f=1003,9), 1 C (CIAWI KM55), 4 D, 1 E; semua statis <1 px; Pluit lolos setelah dua garis dash dipasangkan benar
 
 ## Indeks
 
@@ -53,6 +54,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `cctv-dashfit-screening-2026-11-26.md` | Screening dash fit di 5+ CCTV; hanya Cawang yang identifiabel; GeoCalib tidak konsisten |
 | `cctv-geolocation-2026-11-27/` | **Geolokasi CCTV Bina Marga + KartaView**: 258 kamera, 26 Dalam Kota; semua punya citra 2020; matching Cawang 2023 lemah (~25 SIFT/12 LoFTR) |
 | `cctv-solid-line-2026-11-27/` | **Dash + garis solid**: BELMERA `f=811,6` (w=3,6 m); fixed-f RMS 1,674 vs 0,320; BORR melengkung, tidak valid |
+| `cctv-dash-test-2026-12-01/` | **Uji dash fit 8 video**: BELMERA B− `f=809,3`; PLUIT B− `f=1003,9` (2 garis dash, 3 dash/garis); CIAWI KM55 C `f=1300–1480`; 4 D, 1 E; statis <1 px; sensitivitas W/P/D |
 
 ### `i24/`
 
