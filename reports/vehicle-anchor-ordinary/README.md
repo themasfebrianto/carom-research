@@ -718,3 +718,50 @@ Per scene GT-corner: 0cam +1,00%; 1cam +2,50%; session0_centre +2,42%; session0_
 5. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
 
 Laporan lengkap: `reports/svld-vehicle-anchor-ordinary/README.md`.
+
+---
+
+## 17. Anchor lebar per kelas (1 Des 2026)
+
+**Ide:** pakai median lebar `W` per kelas sebagai ruler, analog dengan median tinggi `H` per kelas.
+
+**Metode:** lebar muka diambil dari `kp1-kp2` (baris kontak), lalu:
+
+```text
+h_W = W_class * (v_ground - v_horizon) / W_px
+```
+
+`W_class` = median lebar pabrikan per kelas dari `data/vehicle_dimensions_id.csv`:
+MPV 1,730; MPV besar 1,830; SUV 1,735; sedan 1,697; hatchback 1,665 m. Label kombinasi memakai rata-rata prior kelasnya. Agregasi: weighted median, robust MAD 2,5, lalu median dalam kelas → median antar-kelas.
+
+### 17.1 Hasil
+
+| Metode | h (m) | Error vs GT 8,876 |
+|---|---:|---:|
+| **Tinggi: class-wise median (semua)** | **8,859** | **-0,19%** |
+| Tinggi: class-wise robust | 8,814 | -0,70% |
+| **Lebar: weighted median** | **8,399** | **-5,37%** |
+| Lebar: robust median | 8,304 | -6,44% |
+| Lebar: class-wise median | 8,346 | -5,98% |
+
+Per-frame lebar: t0 8,585; t120 7,999; t240 10,368; t360 7,712; t480 8,399; t570 8,260.
+
+### 17.2 Kenapa lebar lebih buruk
+
+- Lebar muka paling sensitif terhadap **yaw/oblique**. Sedikit sisi samping atau spion langsung memperbesar `W_px`, sehingga `h_W` bias rendah.
+- Keypoint `kp1-kp2` di model 8-corner tidak selalu tepat di tepi muka; pada beberapa kendaraan, titiknya masuk ke bahu/sisi.
+- Sebaran lebar dalam kelas juga besar: MPV 1,655–1,850 m (11,8%), SUV 1,695–1,855 m (9,2%). Median kelas tidak menghilangkan bias armada lokal.
+- Filter view frontal/rear tidak memperbaiki: front -7,05%, rear -13,33% (n kecil).
+
+### 17.3 Putusan
+
+1. **Jangan jadikan lebar pengganti tinggi.** Di Cawang, lebar -5,4% s/d -6,4%, sedangkan tinggi -0,2% s/d -0,7%.
+2. **Lebar bisa dipakai sebagai cross-check/soft prior**, bukan ruler utama. Kalau dipakai, hanya untuk kendaraan near-frontal dan setelah filter outlier.
+3. **Kombinasi tinggi+lebar belum membantu** pada sampel ini; width menurunkan akurasi.
+4. Untuk estimasi lebar kendaraan (bukan `h`), pakai `h` dari tinggi lalu hitung `W_meas = W_px * h / (v_ground - v_horizon)`; jangan gunakan `W_class` sebagai hasil pengukuran.
+
+### 17.4 Berkas
+
+- `scripts/calib_compare/cawang_width_anchor.py`
+- `out/vehicle_anchor_scan/autocalib_vehicle/width_anchor_summary.json`
+- `out/vehicle_anchor_scan/autocalib_vehicle/width_anchor.png`
