@@ -717,8 +717,9 @@ Per scene GT-corner: 0cam +1,00%; 1cam +2,50%; session0_centre +2,42%; session0_
 4. **Vertical VP dari box:** GT boxes 3/5 scene <5% (median absolut ~1,8%); UrbanOmni +36% s/d +318%, belum layak. VP jauh di luar gambar membuat estimasi sangat sensitif terhadap noise keypoint.
 5. **Bundle multi-kendaraan:** GT corner 2/5 scene <5%; UrbanOmni 1/5, bias -16% s/d -20%. Bundle bisa menghasilkan `f`, tetapi belum akurat dengan keypoint zero-shot.
 6. **Refine median road VP:** v1 corner 11,9 → 17,1 px, h 13,5% → 14,2%; v2 dengan filter + vertical VP GT malah 12,0 → 34,8 px, h 13,6% → 26,2%. Optimasi 2D corner dengan VP jauh tidak stabil; perlu fit 3D box/PnP atau manual.
-7. **Roll tidak bisa diuji** di SVLD; jangan klaim roll.
-8. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
+7. **Mask + cuboid fit:** corner 11,9 → 10,0 px, mask IoU 0,663 → 0,703. Ada perbaikan, tapi belum cukup untuk f/h; siluet hanya mengunci kontur luar.
+8. **Roll tidak bisa diuji** di SVLD; jangan klaim roll.
+9. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
 
 Laporan lengkap: `reports/svld-vehicle-anchor-ordinary/README.md`.
 

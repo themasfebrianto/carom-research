@@ -265,7 +265,38 @@ Saya coba lagi dengan:
 
 ---
 
-## 10. Berkas
+## 10. Mask + cuboid fit
+
+**Ide:** pakai segmentasi kendaraan sebagai bukti piksel, lalu fit 3D cuboid dengan dimensi known + ground plane + kamera. Ini upper-bound pilot: kamera memakai GT, jadi `h` tidak independen; metrik yang bermakna adalah corner error dan mask IoU.
+
+**Setup:** 16 objek (0cam + session6_right), UrbanOmni sebagai inisialisasi, YOLO-seg mask, known L/W/H, GT f/phi/theta/h. Optimasi pose `(X,Y,yaw)` untuk memaksimalkan mask IoU + tetap dekat UrbanOmni.
+
+| Metrik | Sebelum | Sesudah |
+|---|---:|---:|
+| Corner error vs GT (median) | 11,9 px | **10,0 px** |
+| Corner p90 | 18,7 px | 19,1 px |
+| Mask IoU (median) | 0,663 | **0,703** |
+
+Beberapa objek membaik besar:
+- `0cam 007934`: 11,8 → **2,5 px**
+- `0cam 004499`: 8,3 → **5,4 px**
+- `0cam 005224`: 19,3 → **11,8 px**
+
+Tapi ada yang memburuk:
+- `0cam 005639`: 16,7 → **23,1 px**
+- `session6_right 008251`: 5,7 → **9,9 px**
+
+**Baca:** mask + cuboid fit **bisa** memperbaiki sebagian box, tetapi siluet hanya mengunci kontur luar. Corner tersembunyi/inner tetap ambigu, dan corner prior UrbanOmni menahan perubahan. Median hanya turun ~1,9 px—belum cukup untuk `f`/`h`.
+
+**Langkah berikutnya kalau mau lanjut:**
+1. Tambah edge/line term (Canny/LSD) untuk edge dalam, bukan hanya contour mask.
+2. Multi-frame: fit box yang sama di beberapa frame; rata-ratakan pose.
+3. Biarkan `h`/`f` sebagai parameter global—bukan GT—lalu validasi ke GT.
+4. Bandingkan dengan manual 8-corner; manual masih lebih kuat.
+
+---
+
+## 11. Berkas
 
 - `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
 - `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
@@ -289,3 +320,5 @@ Saya coba lagi dengan:
 - `out/svld_vehicle_anchor/median_vp_refine/median_vp_refine_results.json` — hasil pilot 16 objek.
 - `scripts/calib_compare/refine_boxes_median_vp_v2.py` — filter alignment + vertical VP GT.
 - `out/svld_vehicle_anchor/median_vp_refine_v2/median_vp_refine_v2_results.json` — hasil v2.
+- `scripts/calib_compare/refine_boxes_mask_cuboid.py` — mask + 3D cuboid fit.
+- `out/svld_vehicle_anchor/mask_cuboid_refine/mask_cuboid_refine_results.json` — hasil pilot.
