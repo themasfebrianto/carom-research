@@ -247,6 +247,22 @@ Beberapa objek membaik (mis. 0cam 004499: h +12,8% → +4,0%), tetapi overall **
 2. constraint vertikal (vertical VP/pose) untuk tinggi,
 3. atau fit 3D box dengan dimensi + kamera, bukan 2D corner bebas.
 
+### 9.1 V2: filter alignment + vertical VP GT
+
+Saya coba lagi dengan:
+- filter sudut edge panjang ke road VP,
+- vertical VP dihitung dari pose kamera GT,
+- bobot VP vertikal 20.000.
+
+| Max angle | Lolos | Corner sebelum → sesudah | h error sebelum → sesudah |
+|---:|---:|---:|---:|
+| 12° | 2/16 | 11,3 → **28,7 px** | 17,5% → **21,3%** (1 invalid) |
+| 30° | 11/16 | 12,0 → **34,8 px** | 13,6% → **26,2%** (5 invalid) |
+
+**Tetap gagal.** Optimasi 2D corner dengan VP jauh tidak stabil: corner terdorong puluhan piksel, beberapa `h` menjadi invalid. Filter 12° hanya menyisakan 2 objek; filter 30° menyisakan 11 tetapi box-nya rusak.
+
+**Bacaan:** roadmap “refine 2D corner bebas dengan VP” bukan arah yang tepat. Kalau mau refine otomatis, harus **fit 3D box/PnP** dengan dimensi, ground plane, dan kamera—bukan menggeser 8 corner 2D dengan constraint VP yang jauh.
+
 ---
 
 ## 10. Berkas
@@ -271,3 +287,5 @@ Beberapa objek membaik (mis. 0cam 004499: h +12,8% → +4,0%), tetapi overall **
 - `out/svld_vehicle_anchor/refined/` — JSON corner hasil refine (gitignored).
 - `scripts/calib_compare/refine_boxes_median_vp.py` — refine otomatis dengan median road VP.
 - `out/svld_vehicle_anchor/median_vp_refine/median_vp_refine_results.json` — hasil pilot 16 objek.
+- `scripts/calib_compare/refine_boxes_median_vp_v2.py` — filter alignment + vertical VP GT.
+- `out/svld_vehicle_anchor/median_vp_refine_v2/median_vp_refine_v2_results.json` — hasil v2.
