@@ -82,6 +82,8 @@ Sample: **50 citra** (10 per scene), **229 GT Car**, UrbanOmniDetect-2 v2-S, `im
 
 **Penyebab utama:** keypoint bawah UrbanOmni sering berada di bemper, bukan kontak ban. Mengganti bottom dengan bbox bottom mengurangi bias, tetapi keypoint atas juga belum presisi; error tetap 9–20%.
 
+**Visual:** `out/svld_vehicle_anchor/box_gt_vs_urbanomni_zoom.png` (6 contoh) dan `box_gt_vs_urbanomni.png` (20 contoh). Box 2D merah UrbanOmni rapat ke bodi; box hijau GT adalah proyeksi box 3D sehingga sering lebih besar/offset. Keypoint kuning UrbanOmni ada di bodi yang terlihat, tetapi tidak di sudut box GT. IoU box 2D median **0,874** (p10 0,771; semua >0,5), jadi detektor 2D bagus; keypoint 8-corner yang bermasalah.
+
 Overlay: `out/svld_vehicle_anchor/overlays/`.
 
 ---
@@ -172,3 +174,6 @@ Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sam
 - `scripts/calib_compare/test_svld_vertical_vp.py` — vertical VP dari box GT/UrbanOmni.
 - `out/svld_vehicle_anchor/vertical_vp_gt.json` — hasil vertical VP dari 8 sudut GT.
 - `out/svld_vehicle_anchor/vertical_vp_urbanomni.json` — hasil vertical VP dari keypoint UrbanOmni.
+- `scripts/calib_compare/make_svld_box_compare.py` — contact sheet GT vs UrbanOmni.
+- `out/svld_vehicle_anchor/box_gt_vs_urbanomni.png` — 20 contoh.
+- `out/svld_vehicle_anchor/box_gt_vs_urbanomni_zoom.png` — 6 contoh zoom.
