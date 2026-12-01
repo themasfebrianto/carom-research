@@ -686,3 +686,35 @@ Baseline manual class-wise: **8,859** (-0,19%). Baseline generic: 8,753 (-1,39%)
 - `scripts/calib_compare/eval_oneclass_tall.py` – evaluasi selector satu kelas dan dampak `h`.
 - `out/vehicle_anchor_scan/uvh26_bodyclass/oneclass_tall_summary.json` – ringkasan semua threshold.
 - `out/vehicle_anchor_scan/uvh26_bodyclass/uvh26_yolo11x_1920.json` – prediksi dasar.
+
+---
+
+## 16. Validasi SVLD (1 Des 2026)
+
+**Tujuan:** uji apakah formula `h` dan pemilihan satu kelas tall bertahan di SVLD-3D, yang punya GT f, pitch, yaw, dan tinggi kamera.
+
+**Catatan GT:** XML SVLD hanya berisi `f`, `fi` (pitch), `theta` (yaw), `h`. **Tidak ada roll**; model kamera SVLD memakai roll=0. `veh_size` SVLD adalah preset, bukan pengukuran fisik.
+
+### 16.1 Hasil
+
+| Uji | n | Median error | p90 | Lulus <5% |
+|---|---:|---:|---:|---:|
+| 8 sudut GT + H per objek | 7.350 | **+1,40%** | 4,66% | **91,3%** |
+| UrbanOmni keypoint + H per objek | 228 | +13,77% | 27,78% | 16,7% |
+| GT corner pada 227 objek yang sama | 227 | +2,21% | 4,79% | 91,2% |
+
+Per scene GT-corner: 0cam +1,00%; 1cam +2,50%; session0_centre +2,42%; session0_right +1,23%; session6_right +3,79%. Semua scene lulus median <5%.
+
+**Efek jarak:** <20 m +11,0%; 20–35 m +6,1%; 35–50 m +3,2%; 50–80 m +1,3%; >80 m +0,6%. Rasio rear-face sederhana bias di jarak dekat; perlu gating atau full projection.
+
+**Persepsi:** UrbanOmni mendeteksi 228/229 mobil, tetapi keypoint-nya tidak akurat. Confidence keypoint tinggi bukan jaminan. Mengganti bottom keypoint dengan bbox bottom hanya menurunkan median ke -9,1%; tetap belum layak.
+
+### 16.2 Putusan
+
+1. **Formula `h` tervalidasi di SVLD** dengan 8 sudut GT; median 1,40%, p90 4,66%, 91,3% lulus.
+2. **Bottleneck persepsi:** keypoint UrbanOmni zero-shot hanya 16,7% lulus; GT corner 91,2% pada objek yang sama. Perlu keypoint detector yang lebih baik/fine-tune/anotasi manual.
+3. **f tetap bottleneck:** GeoCalib 20/100, AnyCalib 6/100, fusion 17/100; VP + GT f 95/100. Kendaraan tidak bisa menggantikan f.
+4. **Roll tidak bisa diuji** di SVLD; jangan klaim roll.
+5. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
+
+Laporan lengkap: `reports/svld-vehicle-anchor-ordinary/README.md`.

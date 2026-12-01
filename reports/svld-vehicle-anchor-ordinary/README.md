@@ -1,0 +1,127 @@
+# SVLD-3D: Uji Vehicle Height Anchor (1 Des 2026)
+
+**Pertanyaan:** apakah metode anchor tinggi kendaraan yang tervalidasi di Cawang bisa diuji dan bekerja di SVLD-3D?
+
+**Jawaban singkat:** **Bisa diuji, dan geometri `h`-nya bekerja.** Dengan 8 sudut GT, `h` error median **1,40%**, p90 **4,66%**, **91,3%** lulus <5%. Tetapi dengan keypoint UrbanOmniDetect-2 zero-shot, error melonjak ke **+13,8%** (p90 27,8%); hanya **38/228** lulus. Jadi bottleneck-nya persepsi keypoint, bukan formula `h`.
+
+---
+
+## 1. Data dan batas GT
+
+- SVLD test set: **2.237 citra, 8.142 objek**; 7.396 Car, 745 Bus, 1 Truck.
+- 5 scene: `0cam`, `1cam`, `session0_centre`, `session0_right`, `session6_right`.
+- Kalibrasi XML berisi **f, fi (pitch), theta (yaw), h**. **Tidak ada roll**; model kamera SVLD memakai roll=0. Jadi roll tidak bisa diklaim sebagai GT.
+- `veh_size` SVLD adalah **preset**, bukan pengukuran fisik per kendaraan. Uji dengan H preset adalah uji geometri, bukan uji prior tinggi dunia nyata.
+- Armada SVLD didominasi mobil rendah: H median **1,48 m**; hanya **3,8%** Car dengan H ≥1,70 m. One-class tall MPV tidak berlaku di SVLD.
+
+---
+
+## 2. Uji A: 8 sudut GT + H per objek
+
+Input: 8 sudut `vertex2d` GT, H dari `veh_size`, f/pitch/yaw GT. Ruler memakai face dengan roof peak (top edge paling tinggi), lalu:
+
+```text
+h_est = H * (v_ground - v_horizon) / (v_ground - v_roof)
+v_horizon = cy - f * tan(pitch)
+```
+
+Filter: Car, bbox ≥40 px, di dalam frame, `h_px` ≥20, `v_ground > v_horizon`. Diperoleh **7.350 objek**.
+
+| Scene | n | Median error | p90 | Lulus <5% | h estimate | h GT | Error h |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0cam | 3.098 | +1,00% | 1,35% | 100% | 7,427 | 7,353 | +1,01% |
+| 1cam | 1.609 | +2,50% | 8,99% | 69,6% | 7,345 | 7,166 | +2,50% |
+| session0_centre | 908 | +2,42% | 3,62% | 99,8% | 10,364 | 10,119 | +2,42% |
+| session0_right | 1.132 | +1,23% | 2,10% | 100% | 8,170 | 8,071 | +1,23% |
+| session6_right | 603 | +3,79% | 6,10% | 75,8% | 8,434 | 8,126 | +3,79% |
+| **Overall** | **7.350** | **+1,40%** | **4,66%** | **91,3%** | — | — | — |
+
+### 2.1 Efek jarak
+
+| Jarak | n | Median error | p90 | Lulus <5% |
+|---|---:|---:|---:|---:|
+| <20 m | 174 | +11,03% | 14,12% | 0% |
+| 20–35 m | 491 | +6,09% | 7,90% | 17,1% |
+| 35–50 m | 1.092 | +3,18% | 4,70% | 95,0% |
+| 50–80 m | 3.726 | +1,29% | 2,66% | 99,97% |
+| >80 m | 1.867 | +0,61% | 1,87% | 100% |
+
+**Baca:** rasio rear-face sangat akurat di >50 m, masih ~3% di 35–50 m, tetapi bias positif besar di <35 m. Ini keterbatasan rasio sederhana pada kendaraan dekat/miring; perlu gating jarak atau full projection model untuk jarak dekat.
+
+---
+
+## 3. Uji B: UrbanOmniDetect-2 zero-shot
+
+Sample: **50 citra** (10 per scene), **229 GT Car**, UrbanOmniDetect-2 v2-S, `imgsz=1280`, conf 0,10. Deteksi dicocokkan ke GT dengan IoU ≥0,3 dan filter area ratio 0,5–2,0.
+
+- Match rate: **228/229 (99,6%)**.
+- Keypoint “valid” (8 titik conf ≥0,25): **228/228**.
+- Tetapi akurasi `h` buruk.
+
+### 3.1 Hasil `h`
+
+| Sumber | n | Median error | p90 | Lulus <5% |
+|---|---:|---:|---:|---:|
+| Keypoint UrbanOmni + H per objek | 228 | **+13,77%** | 27,78% | **38/228 (16,7%)** |
+| Keypoint UrbanOmni + H=1,50 | 228 | +15,15% | 28,53% | 18/228 (7,9%) |
+| UrbanOmni top + bbox bottom deteksi + H per objek | 228 | -9,15% | 20,33% | 61/228 (26,8%) |
+| UrbanOmni top + bbox bottom GT + H per objek | 228 | -7,69% | 20,18% | 63/228 (27,6%) |
+| **GT 8 sudut pada 227 objek yang sama** | 227 | **+2,21%** | **4,79%** | **207/227 (91,2%)** |
+
+**Baca:** pada objek yang sama, GT corner memberi 2,21%, UrbanOmni memberi 13,77%. Jadi formula `h` benar; **keypoint UrbanOmni tidak cukup akurat** di SVLD. Confidence keypoint tinggi (≥0,99) tidak berarti akurat.
+
+### 3.2 Per scene
+
+| Scene | n matched | GT-corner h | GT-corner error | UrbanOmni h | UrbanOmni error |
+|---|---:|---:|---:|---:|---:|
+| 0cam | 30 | 7,427 | +1,00% | 7,954 | +8,17% |
+| 1cam | 26 | 7,412 | +3,43% | 7,954 | +10,99% |
+| session0_centre | 58 | 10,354 | +2,32% | 12,329 | +21,85% |
+| session0_right | 60 | 8,171 | +1,24% | 9,418 | +16,68% |
+| session6_right | 53 | 8,426 | +3,69% | 8,518 | +4,82% |
+
+**Penyebab utama:** keypoint bawah UrbanOmni sering berada di bemper, bukan kontak ban. Mengganti bottom dengan bbox bottom mengurangi bias, tetapi keypoint atas juga belum presisi; error tetap 9–20%.
+
+Overlay: `out/svld_vehicle_anchor/overlays/`.
+
+---
+
+## 4. f/pose: sudah diuji terpisah, tetap bottleneck
+
+Uji `f`/pose SVLD sebelumnya:
+
+| Metode | Lulus f <5% |
+|---|---:|
+| GeoCalib | 20/100 |
+| AnyCalib | 6/100 |
+| Fusion Geo+Any | 17/100 |
+| VP + f GT | 95/100 pose |
+| VP + f GeoCalib | 47/100 pose |
+
+Jadi pipeline lengkap `GeoCalib + AnyCalib + median VP + vehicle h` akan gagal di `f` pada SVLD, bukan di `h`. Untuk menguji `h`, GT f/pitch/yaw dipakai sebagai input. Roll tidak diuji karena tidak ada GT.
+
+---
+
+## 5. Putusan
+
+1. **Formula `h` tervalidasi di SVLD** dengan 8 sudut GT: median 1,40%, p90 4,66%, 91,3% lulus <5% pada 7.350 mobil.
+2. **Batas jarak nyata:** <35 m bias +6–11%; >50 m <1,3%. Untuk Cawang (~30 m), hasil −1,9% adalah kasus bagus, bukan jaminan.
+3. **Persepsi keypoint adalah bottleneck.** UrbanOmni zero-shot hanya 16,7% lulus; GT corner 91,2% pada objek yang sama. Perlu keypoint detector yang lebih baik, fine-tune, atau anotasi manual.
+4. **f/pose tidak bisa digantikan kendaraan.** f GeoCalib/AnyCalib gagal di SVLD; VP dengan GT f kuat, tetapi f estimasi tetap bottleneck.
+5. **Roll tidak ada GT** di SVLD. Jangan klaim roll dari dataset ini.
+6. **One-class tall tidak berlaku** di SVLD: H median 1,48 m, hanya 3,8% ≥1,70 m.
+
+**Rekomendasi:** pakai SVLD sebagai benchmark `h` geometry (Test A) dan sebagai stress-test persepsi (Test B), bukan sebagai bukti full auto-calibration. Untuk produksi, keypoint harus <3 px; UrbanOmni zero-shot belum memenuhi.
+
+---
+
+## 6. Berkas
+
+- `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
+- `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
+- `out/svld_vehicle_anchor/oracle_rows.csv` — 7.350 baris per objek.
+- `out/svld_vehicle_anchor/urbanomni_summary.json` — ringkasan 50 citra.
+- `out/svld_vehicle_anchor/urbanomni_rows.csv` — 229 baris per objek.
+- `out/svld_vehicle_anchor/matched_gtcorner_summary.json` — GT corner pada subset yang sama.
+- `out/svld_vehicle_anchor/svld_vehicle_anchor_summary.png` — plot per scene, jarak, histogram.
+- `out/svld_vehicle_anchor/overlays/` — overlay GT vs deteksi vs keypoint.
