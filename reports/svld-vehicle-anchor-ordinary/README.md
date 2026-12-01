@@ -161,7 +161,44 @@ Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sam
 
 ---
 
-## 7. Berkas
+## 7. Bundle multi-kendaraan: GT vs UrbanOmni
+
+**Metode:** 20 Car per scene, pose kamera `phi/theta` dan `h` di-fix dari GT, dimensi L/W/H known per objek. Yang dicari: `f` + `(X,Y,yaw)` per kendaraan, lewat grid search `f` dan least-squares pose per objek. Dibandingkan dua sumber corner:
+
+- **GT**: 8 sudut `vertex2d` SVLD.
+- **UrbanOmni**: 8 keypoint prediksi; urutan sudut diselaraskan ke GT dengan cyclic shift (hanya korespondensi, bukan petunjuk `f`).
+
+### 7.1 Hasil
+
+| Scene | GT bundle f | Error | UrbanOmni f | Error |
+|---|---:|---:|---:|---:|
+| 0cam | 3.755 | **+0,30%** | 3.090 | -17,46% |
+| 1cam | 1.000 | -12,45% | 955 | -16,39% |
+| session0_centre | 2.510 | -12,79% | 2.310 | -19,74% |
+| session0_right | 3.710 | -7,12% | 3.310 | -17,13% |
+| session6_right | 3.400 | **+0,47%** | 3.290 | **-2,79%** |
+
+- **GT bundle: 2/5 <5%** (0cam, session6_right). 1cam/session0_centre/session0_right minimum-nya lebih rendah; 1cam bahkan mentok di batas bawah grid (1.000 px). Artinya dengan 20 objek itu, `f` belum cukup teridentifikasi—bukan karena solver, tapi geometri/objeknya.
+- **UrbanOmni bundle: 1/5 <5%** (session6_right), dan 4 scene lain bias **-16% s/d -20%**. Arah biasnya konsisten: `f` terlalu rendah.
+- Jadi bundle **bisa** menghasilkan `f`, tetapi dengan UrbanOmni hasilnya sistematis salah. Error keypoint diserap ke `f`/pose.
+
+### 7.2 Kenapa
+
+- Bundle dengan GT corner membuktikan matematikanya bisa benar (0cam +0,3%, s6r +0,5%). Tapi tidak semua scene punya geometri/objek yang cukup untuk memisahkan `f` dari jarak.
+- UrbanOmni keypoint punya bias sistematis (bottom di bemper, bukan kontak ban). Bundle tidak bisa membedakan bias ini dari perubahan `f`.
+- `veh_size` SVLD adalah preset; dipakai sama untuk GT dan UrbanOmni, jadi bukan penyebab utama perbedaan. Perbedaan utama tetap kualitas corner.
+- Residual kecil bukan jaminan `f` benar; optimizer bisa menggeser pose/jarak kendaraan.
+
+### 7.3 Putusan
+
+1. **Bundle multi-kendaraan bukan solusi `f` saat ini** dengan UrbanOmni zero-shot.
+2. GT corner hanya 2/5 <5%; perlu pemilihan objek/depth diversity yang lebih baik, dan validasi per scene.
+3. Kalau tetap mau bundle: pakai 8 corner akurat (manual/fine-tune), fix dimensi ke prior kelas, known `h` bila ada, robust loss, dan validasi ke GT f/kontainer.
+4. Jangan pakai UrbanOmni bundle untuk `f` produksi; box 2D-nya bagus, 8-corner-nya belum.
+
+---
+
+## 8. Berkas
 
 - `scripts/calib_compare/test_svld_vehicle_anchor.py` — parser, uji oracle, uji UrbanOmni, overlay.
 - `out/svld_vehicle_anchor/oracle_summary.json` — ringkasan 8 sudut GT.
@@ -177,3 +214,5 @@ Per-frame vertical VP UrbanOmni sangat liar: `v` berkisar dari **-1,7 juta** sam
 - `scripts/calib_compare/make_svld_box_compare.py` — contact sheet GT vs UrbanOmni.
 - `out/svld_vehicle_anchor/box_gt_vs_urbanomni.png` — 20 contoh.
 - `out/svld_vehicle_anchor/box_gt_vs_urbanomni_zoom.png` — 6 contoh zoom.
+- `scripts/calib_compare/test_svld_bundle_f.py` — bundle `f` + pose per kendaraan, GT vs UrbanOmni.
+- `out/svld_vehicle_anchor/bundle_f_summary.json` — hasil 5 scene, dua mode.

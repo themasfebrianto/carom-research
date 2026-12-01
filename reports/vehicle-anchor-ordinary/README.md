@@ -715,8 +715,9 @@ Per scene GT-corner: 0cam +1,00%; 1cam +2,50%; session0_centre +2,42%; session0_
 2. **Bottleneck persepsi:** keypoint UrbanOmni zero-shot hanya 16,7% lulus; GT corner 91,2% pada objek yang sama. Perlu keypoint detector yang lebih baik/fine-tune/anotasi manual.
 3. **f tetap bottleneck:** GeoCalib 20/100, AnyCalib 6/100, fusion 17/100; VP + GT f 95/100. Kendaraan tidak bisa menggantikan f.
 4. **Vertical VP dari box:** GT boxes 3/5 scene <5% (median absolut ~1,8%); UrbanOmni +36% s/d +318%, belum layak. VP jauh di luar gambar membuat estimasi sangat sensitif terhadap noise keypoint.
-5. **Roll tidak bisa diuji** di SVLD; jangan klaim roll.
-6. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
+5. **Bundle multi-kendaraan:** GT corner 2/5 scene <5%; UrbanOmni 1/5, bias -16% s/d -20%. Bundle bisa menghasilkan `f`, tetapi belum akurat dengan keypoint zero-shot.
+6. **Roll tidak bisa diuji** di SVLD; jangan klaim roll.
+7. **One-class tall tidak berlaku** di SVLD: H median 1,48 m; hanya 3,8% Car ≥1,70 m.
 
 Laporan lengkap: `reports/svld-vehicle-anchor-ordinary/README.md`.
 
