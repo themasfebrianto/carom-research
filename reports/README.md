@@ -19,6 +19,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 1 Desember 2026: **uji dash fit 8 video CCTV Bina Marga** di `videos/`; 2 kamera B− (BELMERA f=809,3; PLUIT f=1003,9), 1 C (CIAWI KM55), 4 D, 1 E; semua statis <1 px; Pluit lolos setelah dua garis dash dipasangkan benar
 - Tambahan 1 Desember 2026: **Cawang end-to-end single-frame**: 20 ft container −0,2%; 40 ft SINKOR lower envelope L=14,795 (+1,3% vs ±14,6); BEV diperbaiki; rear view menolak panjang; W/H truk masih prior/tangent
 - Tambahan 2 Desember 2026: **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 m = overall (spion), 3/4 1,63 m bukan body; dua Avanza beda W 13,3%; truk/container belum layak
+- Tambahan 2 Desember 2026: **anchor tinggi kendaraan + dash fit**: 4 SUV/MPV Cawang; dash RMS datar (1,271–1,275 px) tetapi box kendaraan dengan H fixed memberi IoU optimum interior (3,5–3,6) dan lebar body memilih **W=3,60** (error 3,34% vs 6,73% di 3,5; 12,98% di 3,9); rasio langsung gagal (median 5,38 m) karena pasangan garis/depth; selector, bukan metrologi
 
 ## Indeks
 
@@ -52,6 +53,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `svld-sideview/` | **Uji side-view**: scan 16.829 anotasi; hanya 4 frame van putih yang sama, tidak ada bus side-view. Van `000776` view 31,9 deg: f-only 3,37%, bbox-ground 3,30%, vp-fixed 1,92%, vp-box 4,97%; vp-contact 38,41%; dimensi preset, model belum pasti |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `wh-learnpinhole-2026-12-02/` | **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 = overall, 3/4 1,63 bukan body; truk/container belum |
+| `vehicle-height-anchor-2026-12-02/` | **Anchor tinggi kendaraan + dash**: 4 SUV/MPV Cawang; dash RMS datar; box H fixed + lebar body memilih **W=3,60** (error 3,34%); rasio langsung gagal (5,38 m); selector, bukan metrologi |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |
 | `cctv-dashfit-screening-2026-11-26.md` | Screening dash fit di 5+ CCTV; hanya Cawang yang identifiabel; GeoCalib tidak konsisten |
