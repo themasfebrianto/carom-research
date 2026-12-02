@@ -176,6 +176,8 @@ Jadi sebagian besar error yang terukur berada di **lantai piksel/mask 480p**, bu
 | Klip ini benchmark? | **Bukan**: 50–70 px, di bawah gerbang 100 px SOP; ini stress test. |
 | Skala absolut? | Tidak bisa diklaim lebih baik dari ~6% (lajur 3,5 m vs anchor kendaraan). |
 
+**Camera-agnostic?** Secara **kode/geometri** ya: tidak ada model khusus kamera; pipeline hanya butuh `f, cx, cy, pitch, yaw, roll, h` + mask + pinhole. Cawang 1280p dan LearnPinhole 480p berjalan dengan kode yang sama. Tetapi **kalibrasi hanya syarat perlu, bukan cukup**: resolusi/piksel, view, definisi mask (spion), bidang tanah per carriageway, bentuk objek, dan kualitas kalibrasi tetap menentukan. Klaim “selama terkalibrasi pasti bisa” tidak sah tanpa validasi 10–20 objek known-dimension per kamera.
+
 **Rekomendasi operasional:**
 
 1. Gate `side_ratio < 0,2` untuk W; `hull_iou ≥ 0,85`; tolak mask yang menyentuh tepi frame.

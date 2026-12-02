@@ -299,6 +299,32 @@ Klip `clip-test-pengukuran.mp4` 480×360, 15 s; pose auto `f=501,814`, `h=6,676`
 - Skrip: `scripts/learnpinhole_wh_eval.py`, `learnpinhole_wh_container.py`, `learnpinhole_wh_report.py`.
 - Detail: `reports/wh-learnpinhole-2026-12-02/README.md`.
 
+### 4.2.12 Camera-agnostic: perlu kalibrasi, belum cukup (2 Des)
+
+Pipeline H/W bersifat **camera-agnostic secara metode**: tidak ada bobot/model khusus kamera. Yang dipakai hanya `f, cx, cy, pitch, yaw, roll, h`, mask, dan model pinhole. Cawang 1280p dan LearnPinhole 480p berjalan dengan kode yang sama.
+
+Tetapi **kalibrasi hanya syarat perlu, bukan syarat cukup**. Error pengukuran masih datang dari:
+
+- resolusi/jarak: mobil 1,7 m pada 50–70 px, 1 px ≈ 2% W;
+- view: W 3/4 adalah lebar muka, bukan body width;
+- definisi mask: spion ikut masuk → W overall (1,86 m), bukan body (1,73 m);
+- bidang tanah per carriageway: container lajur kiri gagal meski kalibrasi Cawang ada;
+- bentuk objek: truk/container dekat W 3,0–3,9 m, H 4,28 m (clamped);
+- kualitas kalibrasi: degenerasi `f–h`, lebar lajur asumsi, principal point/distorsi.
+
+Syarat agar H/W layak:
+
+| Syarat | Ambang/praktik |
+|---|---|
+| Kalibrasi | reproyeksi <1–2 px; `f/pose/h` per kamera; distorsi ditangani; bidang per carriageway |
+| Ukuran objek | ideal ≥100 px pada arah ukur; 50–70 px hanya screening |
+| View | W hanya depan/belakang; 3/4 ditolak |
+| Mask | body-only; spion, bayangan, occluder dikeluarkan |
+| ROI | tidak terlalu dekat (terpotong/3/4) dan tidak terlalu jauh (piksel kecil) |
+| Bentuk | box-like (mobil, container, truk box); muatan acak tidak dijamin |
+
+**Putusan:** camera-agnostic secara **kode/geometri**, bukan camera-agnostic secara **akurasi**. Klaim “selama terkalibrasi pasti bisa” tidak sah; perlu validasi 10–20 objek known-dimension per kamera sebelum klaim produksi.
+
 ### 4.3 SVLD-3D
 
 - Test set: 2.237 citra, 8.142 objek; **7.396 Car, 745 Bus, 1 Truck**.
