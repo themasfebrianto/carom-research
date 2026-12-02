@@ -1,0 +1,3 @@
+tag,model,view,n,W_meas,H_meas,W_legal_max,H_legal_max,W_over_legal,H_over_legal,note
+truk_merah_t5,truk medium (tidak pasti),belakang,2,3.549,3.731,2.5,4.2,True,False,"dekat kamera, sisi kiri terpotong"
+truk_box_t14,truk box (tidak pasti),belakang,4,3.938,4.28,2.5,4.2,True,True,dekat kamera; W/H bisa outlier

@@ -1,0 +1,4 @@
+anchor,h_m,source,avanza_putih_t1_W,avanza_putih_t1_H,avanza_putih_t1_W_err_body_pct,avanza_putih_t1_H_err_pct,avanza_gelap_t8_W,avanza_gelap_t8_H,avanza_gelap_t8_W_err_body_pct,avanza_gelap_t8_H_err_pct
+lane_3.5m,6.676,"auto: lebar lajur 3,5 m",1.629,1.796,-5.84,5.65,1.86,1.772,7.51,4.24
+avanza_putih,7.09,"W putih 1,730 m",1.73,1.908,0.0,12.24,1.976,1.882,14.22,10.71
+baseline_lama,6.26,"legacy h=6,26 m",1.527,1.684,-11.73,-0.94,1.744,1.662,0.81,-2.24

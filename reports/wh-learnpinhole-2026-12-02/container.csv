@@ -1,0 +1,6 @@
+case,W_m,H_m,Z0_m,L_m,IoU,W_err_pct,H_err_pct,note
+"3D box, H fixed 2.591",2.795,2.591,1.472,4.232,0.906,14.62,0.0,W 2.34-2.80 across methods; not a clean anchor
+"rear face, z0_free_0.9_1.4",2.798,2.999,1.399,,0.744,14.76,15.76,physical Z0 gives low IoU; H not identifiable
+"rear face, z0_1.10",2.798,2.993,1.1,,0.667,14.78,15.53,physical Z0 gives low IoU; H not identifiable
+"rear face, z0_1.15",2.799,2.994,1.15,,0.67,14.81,15.54,physical Z0 gives low IoU; H not identifiable
+"rear face, z0_1.20",2.799,2.995,1.2,,0.688,14.82,15.59,physical Z0 gives low IoU; H not identifiable

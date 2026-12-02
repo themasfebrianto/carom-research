@@ -1,0 +1,3 @@
+tag,n_raw,n_gated,W_raw,H_raw,W_gated,H_gated,W_change_pct,H_change_pct,note
+avanza_putih_t1,3,2,1.627,1.854,1.629,1.796,0.12,-3.13,gate hull_iou >= 0.85
+avanza_gelap_t8,4,4,1.86,1.772,1.86,1.772,0.0,0.0,gate hull_iou >= 0.85

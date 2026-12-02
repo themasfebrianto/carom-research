@@ -18,6 +18,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 1 Desember 2026: **f dari marka lajur SVLD** dengan standar BrnoCompSpeed (lebar lajur 3,5 m, periode 9 m, dash 1,5 m); session0_right **−2,52%**, session6_right **−1,92%**, RMS 2,0/3,2 px; lane fit lama 0/45 dijelaskan oleh W 3,2–3,25 dan asumsi dash 3 m
 - Tambahan 1 Desember 2026: **uji dash fit 8 video CCTV Bina Marga** di `videos/`; 2 kamera B− (BELMERA f=809,3; PLUIT f=1003,9), 1 C (CIAWI KM55), 4 D, 1 E; semua statis <1 px; Pluit lolos setelah dua garis dash dipasangkan benar
 - Tambahan 1 Desember 2026: **Cawang end-to-end single-frame**: 20 ft container −0,2%; 40 ft SINKOR lower envelope L=14,795 (+1,3% vs ±14,6); BEV diperbaiki; rear view menolak panjang; W/H truk masih prior/tangent
+- Tambahan 2 Desember 2026: **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 m = overall (spion), 3/4 1,63 m bukan body; dua Avanza beda W 13,3%; truk/container belum layak
 
 ## Indeks
 
@@ -50,6 +51,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `svld-anchor-higer/` | **Anchor Higer KLQ6129GAHEVC5K**: spesifikasi pabrik 12.000x2.550x3.120-3.485 mm (dipakai 3.350); f error 1,65% pose GT vs 3,20% preset; bbox-ground 16,25%; **combo full 43,9-53,2% gagal; 3D box mesh +48-52%**; sweep IoU naik monoton -> degenerasi f-jarak; 1 instance, 5 titik manual belum |
 | `svld-sideview/` | **Uji side-view**: scan 16.829 anotasi; hanya 4 frame van putih yang sama, tidak ada bus side-view. Van `000776` view 31,9 deg: f-only 3,37%, bbox-ground 3,30%, vp-fixed 1,92%, vp-box 4,97%; vp-contact 38,41%; dimensi preset, model belum pasti |
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
+| `wh-learnpinhole-2026-12-02/` | **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 = overall, 3/4 1,63 bukan body; truk/container belum |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |
 | `cctv-dashfit-screening-2026-11-26.md` | Screening dash fit di 5+ CCTV; hanya Cawang yang identifiabel; GeoCalib tidak konsisten |
@@ -247,6 +249,22 @@ Hasil pokok: Cawang dash fit tetap paling konsisten (RMS 1,101 px); GeoCalib `f`
 | `anycalib_simple.json` | AnyCalib 8 frame |
 
 Hasil pokok: GeoCalib multi `f=501,80` cocok dengan baseline `≈502`; VP pitch/yaw `4,91°/−1,66°` cocok dengan baseline `4,86°/−1,75°`; AnyCalib median `528,22` (+5,2%, range 510–598); anchor lebar jalan tidak stabil karena jalan melengkung dan batas kanan keluar frame.
+
+### `wh-learnpinhole-2026-12-02/`
+
+| Berkas | Isi |
+|---|---|
+| `README.md` | H/W pada klip tes LearnPinhole: per-instance, split view, tiga anchor, truk/container, error budget |
+| `summary.csv` | Dua instance Avanza: W/H, body/overall GT, error, aspect |
+| `gate_effect.csv` | Efek gate `hull_iou ≥ 0,85`: raw vs gated |
+| `anchors.csv` | H/W di anchor lajur, Avanza putih, baseline lama |
+| `per_frame.csv` | Frame yang dipakai setelah gate `hull_iou ≥ 0,85` |
+| `trucks.csv` | Sanity truk vs batas legal |
+| `container.csv` | Container W/H dan percobaan rear-face |
+| `metrics.json` | Agregat per anchor dan view |
+| `instances.json` | Data instance + anchors + container |
+
+Hasil pokok: H **+4,2%** (depan) dan **+5,7%** (depan 3/4) pada dua Avanza; track summary Avanza putih memberi **+1,7%**, jadi rentang pemilihan window **+1,7…+5,7%**. W pandangan depan **1,860 m = overall width termasuk spion** (body 1,730 m, +7,5%; vs overall 0,0%); W 3/4 **1,629 m bukan body width**. Dua instance model yang sama berbeda **13,3%** pada W, jadi gate `side_ratio < 0,2` + mask body-only wajib. Truk dekat memberi W 3,55–3,94 m dan H 4,28 m (clamped), melampaui batas legal; container W 2,34–2,80 m dan H tidak teridentifikasi. Klip 480p (mobil ~50–70 px) adalah **stress test**, bukan benchmark.
 
 ### `geocalib-anycalib/`
 

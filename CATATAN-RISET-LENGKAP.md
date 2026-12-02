@@ -287,6 +287,18 @@ Tujuan: menutup loop Cawang dari kalibrasi dash fit sampai pengukuran kendaraan 
 - Skrip: `scripts/cawang_measure_frame.py` (single frame), `scripts/cawang_measure.py` (video).
 - Detail: `reports/cawang-e2e-2026-12-01/README.md`.
 
+### 4.2.11 H/W di klip tes LearnPinhole (2 Des)
+
+Klip `clip-test-pengukuran.mp4` 480×360, 15 s; pose auto `f=501,814`, `h=6,676` (lajur 3,5 m), pitch `4,899°`, yaw `-1,635°`, roll `0,274°`.
+
+- **H layak screening:** Avanza gelap (depan, `side_ratio` 0,13) H 1,772 vs 1,700 m (**+4,2%**); Avanza putih (depan 3/4, `side_ratio` 0,29) H 1,796 (**+5,7%**); track summary Avanza putih +1,7%, jadi rentang window **+1,7…+5,7%**.
+- **W bergantung definisi:** Avanza gelap W 1,860 vs body 1,730 (**+7,5%**) tetapi vs overall termasuk spion 1,860 (**0,0%**); Avanza putih W 1,629 pada 3/4, **bukan body width**. Selisih W dua instance model sama **13,3%**.
+- **Gate:** `side_ratio < 0,2` untuk W + `hull_iou ≥ 0,85`; pandangan 3/4 harus ditolak untuk body W. Mask YOLO kadang memasukkan spion; tanpa mirror exclusion W body bias +7,5%.
+- **Truk/container belum:** truk dekat W 3,55–3,94 m, H 4,28 m (clamped), melampaui batas legal; container W 2,34–2,80 m tergantung metode, H tidak teridentifikasi (bidang lajur kiri beda).
+- **Batas:** mobil hanya 50–70 px, di bawah gerbang 100 px SOP; ini stress test, bukan benchmark. Error W/H 10–13 cm setara 3–4 px pada depth 17 m.
+- Skrip: `scripts/learnpinhole_wh_eval.py`, `learnpinhole_wh_container.py`, `learnpinhole_wh_report.py`.
+- Detail: `reports/wh-learnpinhole-2026-12-02/README.md`.
+
 ### 4.3 SVLD-3D
 
 - Test set: 2.237 citra, 8.142 objek; **7.396 Car, 745 Bus, 1 Truck**.
