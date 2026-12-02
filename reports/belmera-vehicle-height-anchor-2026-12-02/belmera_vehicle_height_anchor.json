@@ -1,0 +1,97 @@
+{
+  "vehicle": {
+    "model": "Toyota Fortuner",
+    "W_gt": 1.855,
+    "H_gt": 1.835,
+    "L_gt": 4.795
+  },
+  "bbox": [
+    405,
+    523,
+    519,
+    640
+  ],
+  "widths": [
+    "3.0",
+    "3.3",
+    "3.6",
+    "3.9"
+  ],
+  "rows": [
+    {
+      "lane_width_m": 3.0,
+      "camera_f": 985.32,
+      "camera_h": 8.8,
+      "dash_solid_rms_px": 0.4386,
+      "car_W_fit": 1.5328,
+      "car_L_fit": 5.5357,
+      "car_W_error_pct": -17.368,
+      "car_L_error_pct": 15.447,
+      "iou": 0.841,
+      "mean_abs_dim_error_pct": 16.408,
+      "box_X": -2.819,
+      "box_Y": 14.157,
+      "yaw_deg": 1.246
+    },
+    {
+      "lane_width_m": 3.3,
+      "camera_f": 890.79,
+      "camera_h": 9.627,
+      "dash_solid_rms_px": 0.4386,
+      "car_W_fit": 1.5014,
+      "car_L_fit": 5.383,
+      "car_W_error_pct": -19.062,
+      "car_L_error_pct": 12.264,
+      "iou": 0.8849,
+      "mean_abs_dim_error_pct": 15.663,
+      "box_X": -3.428,
+      "box_Y": 16.53,
+      "yaw_deg": 3.412
+    },
+    {
+      "lane_width_m": 3.6,
+      "camera_f": 811.55,
+      "camera_h": 10.438,
+      "dash_solid_rms_px": 0.4386,
+      "car_W_fit": 1.5006,
+      "car_L_fit": 5.4063,
+      "car_W_error_pct": -19.104,
+      "car_L_error_pct": 12.748,
+      "iou": 0.9153,
+      "mean_abs_dim_error_pct": 15.926,
+      "box_X": -3.835,
+      "box_Y": 16.418,
+      "yaw_deg": 1.876
+    },
+    {
+      "lane_width_m": 3.9,
+      "camera_f": 744.07,
+      "camera_h": 11.231,
+      "dash_solid_rms_px": 0.4386,
+      "car_W_fit": 1.525,
+      "car_L_fit": 4.4926,
+      "car_W_error_pct": -17.788,
+      "car_L_error_pct": -6.307,
+      "iou": 0.9315,
+      "mean_abs_dim_error_pct": 12.047,
+      "box_X": -4.173,
+      "box_Y": 15.938,
+      "yaw_deg": -1.71
+    }
+  ],
+  "best_by_dim_error": {
+    "lane_width_m": 3.9,
+    "camera_f": 744.07,
+    "camera_h": 11.231,
+    "dash_solid_rms_px": 0.4386,
+    "car_W_fit": 1.525,
+    "car_L_fit": 4.4926,
+    "car_W_error_pct": -17.788,
+    "car_L_error_pct": -6.307,
+    "iou": 0.9315,
+    "mean_abs_dim_error_pct": 12.047,
+    "box_X": -4.173,
+    "box_Y": 15.938,
+    "yaw_deg": -1.71
+  }
+}

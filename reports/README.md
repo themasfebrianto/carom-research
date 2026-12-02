@@ -20,6 +20,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 - Tambahan 1 Desember 2026: **Cawang end-to-end single-frame**: 20 ft container −0,2%; 40 ft SINKOR lower envelope L=14,795 (+1,3% vs ±14,6); BEV diperbaiki; rear view menolak panjang; W/H truk masih prior/tangent
 - Tambahan 2 Desember 2026: **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 m = overall (spion), 3/4 1,63 m bukan body; dua Avanza beda W 13,3%; truk/container belum layak
 - Tambahan 2 Desember 2026: **anchor tinggi kendaraan + dash fit**: 4 SUV/MPV Cawang; dash RMS datar (1,271–1,275 px) tetapi box kendaraan dengan H fixed memberi IoU optimum interior (3,5–3,6) dan lebar body memilih **W=3,60** (error 3,34% vs 6,73% di 3,5; 12,98% di 3,9); rasio langsung gagal (median 5,38 m) karena pasangan garis/depth; selector, bukan metrologi
+- Tambahan 2 Desember 2026: **BELMERA dash+solid + tinggi Fortuner**: **negatif**; kendaraan 3/4, carW 1,50–1,53 vs 1,855 (−17..−19%), carL 4,49–5,54, IoU naik monoton 0,841→0,932; butuh kendaraan face/rear atau 5 titik manual
 
 ## Indeks
 
@@ -54,6 +55,7 @@ Salinan kurasi dari folder kerja `out/`. Folder `out/` tetap di-`.gitignore` kar
 | `learnpinhole-video/` | Uji combo pada video tes LearnPinhole (480×360) |
 | `wh-learnpinhole-2026-12-02/` | **H/W di klip tes LearnPinhole**: H +4,2–5,7%; W face 1,86 = overall, 3/4 1,63 bukan body; truk/container belum |
 | `vehicle-height-anchor-2026-12-02/` | **Anchor tinggi kendaraan + dash**: 4 SUV/MPV Cawang; dash RMS datar; box H fixed + lebar body memilih **W=3,60** (error 3,34%); rasio langsung gagal (5,38 m); selector, bukan metrologi |
+| `belmera-vehicle-height-anchor-2026-12-02/` | **BELMERA dash+solid + tinggi kendaraan**: negatif; Fortuner 3/4, carW 1,50–1,53 vs 1,855, IoU monoton; face/rear/manual 5 titik diperlukan |
 | `geocalib-anycalib/` | Pros/cons GeoCalib vs AnyCalib + persiapan I24-3D |
 | `DATASET-KALIBRASI.md` | Perbandingan SVLD-3D, I24-3D, I24V, CUTC, RoScenes; parameter dan batasannya |
 | `cctv-dashfit-screening-2026-11-26.md` | Screening dash fit di 5+ CCTV; hanya Cawang yang identifiabel; GeoCalib tidak konsisten |
